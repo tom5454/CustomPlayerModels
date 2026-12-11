@@ -1241,6 +1241,8 @@ web-label.viewer.mode.model=Model (.cpmmodel)
 web-label.pasteClient=Paste Client
 web-label.language.reloadRequired.title=Reload Required
 web-label.language.reloadRequired.desc=Page reload is required to switch the language.
+web-label.modview.layer=Value Pose
+web-label.modview.texture=Texture Sheet
 
 bb-button.openCPMProject=Open Customizable Player Models Project
 bb-button.exportCPMProject=Export Customizable Player Models Project
@@ -1328,6 +1330,7 @@ osc-tooltip.cpmosc.oscFirstArg=Filter for the first string argument, leave empty
 
 fbxtool-button.exportGLTF=Export GLTF
 fbxtool-button.setupRig=Setup Rig
+fbxtool-button.exportFBX=Export FBX
 
 fbxtool-label.humanoidRig=Humanoid Rig
 fbxtool-label.threeLoading=Three.js Loading...

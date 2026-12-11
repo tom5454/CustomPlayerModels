@@ -1,0 +1,10 @@
+@nilmod {
+	name: "Customizable Player Models";
+	description: "Customize your minecraft avatar!";
+	authors: "tom5454";
+	version: "${version}";
+}
+
+entrypoints {
+	premain: "com.tom.cpmcore.NilEntry";
+}

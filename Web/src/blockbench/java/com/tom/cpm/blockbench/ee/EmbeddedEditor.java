@@ -4,6 +4,7 @@ import com.tom.cpl.util.Pair;
 import com.tom.cpm.shared.editor.Editor;
 import com.tom.cpm.shared.editor.gui.EditorGui;
 import com.tom.cpm.shared.editor.project.ProjectIO;
+import com.tom.cpm.shared.editor.project.ProjectReader;
 import com.tom.cpm.web.client.WebMC;
 import com.tom.cpm.web.client.util.JSZip;
 
@@ -34,12 +35,13 @@ public interface EmbeddedEditor {
 				editor.loadDefaultPlayerModel();
 				return editor.project.load(z);
 			}).then(__ -> {
+				ProjectReader rd = new ProjectReader(editor.project, editor.ui::executeLater);
 				try {
-					ProjectIO.loadProject(editor, editor.project);
+					ProjectIO.loadProject(editor, rd);
+					return rd.loadPromise();
 				} catch (Exception e) {
 					return Promise.reject(e);
 				}
-				return Promise.resolve((Void) null);
 			}).then(__ -> {
 				editor.restitchTextures();
 				editor.updateGui();

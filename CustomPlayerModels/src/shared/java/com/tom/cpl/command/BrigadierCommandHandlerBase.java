@@ -45,8 +45,8 @@ public abstract class BrigadierCommandHandlerBase<S> implements CommandHandler<S
 				String name = prefix + "_" + rcb.getId().toLowerCase(Locale.ROOT);
 				build(n, v, newArgs, name);
 				Function<CommandCtx<?>, List<String>> s = rcb.getPossibleValues();
-				if(s != null) {
-					n.suggests((c, bu) -> suggestMatching(s.apply(new WrappedCtx(c, args)), bu));
+				if (s != null) {
+					applySuggestions(n, s, args);
 				}
 				a.then(n);
 			}
@@ -67,7 +67,11 @@ public abstract class BrigadierCommandHandlerBase<S> implements CommandHandler<S
 		}
 	}
 
-	private class WrappedCtx extends CommandCtx<S> {
+	protected void applySuggestions(RequiredArgumentBuilder<S, ?> n, Function<CommandCtx<?>, List<String>> s, List<RequiredCommandBuilder> args) {
+		n.suggests((c, bu) -> suggestMatching(s.apply(new WrappedCtx(c, args)), bu));
+	}
+
+	protected class WrappedCtx extends CommandCtx<S> {
 
 		public WrappedCtx(CommandContext<S> ctx, List<RequiredCommandBuilder> args) throws CommandSyntaxException {
 			super(ctx.getSource(), BrigadierCommandHandlerBase.this);
@@ -77,7 +81,7 @@ public abstract class BrigadierCommandHandlerBase<S> implements CommandHandler<S
 		}
 	}
 
-	private static CompletableFuture<Suggestions> suggestMatching(List<String> list, SuggestionsBuilder builder) {
+	protected static CompletableFuture<Suggestions> suggestMatching(List<String> list, SuggestionsBuilder builder) {
 		String txt = builder.getRemaining().toLowerCase(Locale.ROOT);
 		for (String elem : list) {
 			if (elem.toLowerCase(Locale.ROOT).startsWith(txt)) {

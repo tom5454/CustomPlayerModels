@@ -8,6 +8,6 @@ public class KeybindingsSetup implements OptionsInitEntrypoint {
 
 	@Override
 	public void initOptions(GameSettings settings) {
-		KeyBindings.preInit();
+		CPMKeyBindings.preInit();
 	}
 }

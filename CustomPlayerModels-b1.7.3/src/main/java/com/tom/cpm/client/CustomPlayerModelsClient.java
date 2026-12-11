@@ -36,7 +36,6 @@ import com.tom.cpm.retro.NetHandlerExt;
 import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.RenderManager;
 import com.tom.cpm.shared.model.TextureSheetType;
 
@@ -94,32 +93,14 @@ public class CustomPlayerModelsClient implements ClientModInitializer, SidedHand
 	}
 
 	public void clientTickStart() {
-		if(!minecraft.paused) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
-
-			if(minecraft.player != null && minecraft.player.field_1623 && Keyboard.isKeyDown(minecraft.options.jumpKey.code)) {
-				manager.jump(minecraft.player);
-			}
+		mc.preTick(minecraft.paused);
+		if(minecraft.player != null && !minecraft.paused && minecraft.player.field_1623 && Keyboard.isKeyDown(minecraft.options.jumpKey.code)) {
+			manager.jump(minecraft.player);
 		}
 	}
 
 	public void clientTickEnd() {
-		if (minecraft.player == null)
-			return;
-
-		if (minecraft.currentScreen == null) {
-			if(Keyboard.isKeyDown(KeyBindings.gestureMenuBinding.code)) {
-				minecraft.setScreen(new GuiImpl(GestureGui::new, null));
-			}
-
-			if(Keyboard.isKeyDown(KeyBindings.renderToggleBinding.code)) {
-				Player.setEnableRendering(!Player.isEnableRendering());
-			}
-
-			mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-		}
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.paused);
+		mc.postTick(minecraft.paused);
 	}
 
 	public boolean onRenderName(LivingEntityRenderer renderer, LivingEntity entity, double xIn, double yIn, double zIn) {

@@ -35,6 +35,7 @@ import com.tom.cpl.util.Direction;
 import com.tom.cpl.util.Image;
 import com.tom.cpl.util.ItemSlot;
 import com.tom.cpl.util.Pair;
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.animation.AnimationEngine.AnimationMode;
 import com.tom.cpm.shared.animation.IPose;
@@ -56,6 +57,7 @@ import com.tom.cpm.shared.editor.gui.RenderUtil;
 import com.tom.cpm.shared.editor.gui.ViewportPanel;
 import com.tom.cpm.shared.editor.project.ProjectFile;
 import com.tom.cpm.shared.editor.project.ProjectIO;
+import com.tom.cpm.shared.editor.project.ProjectReader;
 import com.tom.cpm.shared.editor.project.loaders.AnimationsLoaderV1;
 import com.tom.cpm.shared.editor.tags.EditorTags;
 import com.tom.cpm.shared.editor.template.EditorTemplate;
@@ -507,9 +509,7 @@ public class Editor {
 			walkElements(elements, storeIDgen::setID);
 			ProjectIO.saveProject(this, project);
 		} catch (IOException e) {
-			CompletableFuture<Void> f = new CompletableFuture<>();
-			f.completeExceptionally(e);
-			return f;
+			return Util.exceptionally(e);
 		}
 		return project.save(file);
 	}
@@ -529,19 +529,19 @@ public class Editor {
 		setInfoMsg.accept(Pair.of(200000, ui.i18nFormat("tooltip.cpm.loading", file.getName())));
 		loadDefaultPlayerModel();
 		return project.load(file).thenComposeAsync(v -> {
+			ProjectReader rd = new ProjectReader(project, ui::executeLater);
 			try {
-				ProjectIO.loadProject(this, project);
+				ProjectIO.loadProject(this, rd);
+				return rd.loadFuture();
 			} catch (Exception e) {
 				System.out.println("Err:" + e);
-				CompletableFuture<Void> f = new CompletableFuture<>();
-				f.completeExceptionally(e);
-				return f;
+				return Util.exceptionally(e);
 			}
+		}, ui::executeLater).thenRunAsync(() -> {
 			this.file = file;
 			restitchTextures();
 			updateGui();
 			setInfoMsg.accept(Pair.of(2000, ui.i18nFormat("tooltip.cpm.loadSuccess", file.getName())));
-			return CompletableFuture.completedFuture(null);
 		}, ui::executeLater);
 	}
 

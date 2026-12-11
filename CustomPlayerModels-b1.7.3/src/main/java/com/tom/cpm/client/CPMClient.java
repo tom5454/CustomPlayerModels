@@ -14,7 +14,7 @@ public class CPMClient {
 
 	@EventListener
 	public static void initKeybinds(KeyBindingRegisterEvent evt) {
-		KeyBindings.init(evt);
+		CPMKeyBindings.init(evt);
 	}
 
 	@EventListener

@@ -24,7 +24,6 @@ import elemental2.core.JsArray;
 import elemental2.core.JsObject;
 import elemental2.dom.Blob;
 import elemental2.dom.DomGlobal;
-import elemental2.dom.FileReader;
 import elemental2.dom.HTMLInputElement;
 import elemental2.dom.HTMLLinkElement;
 import elemental2.dom.URL;
@@ -193,19 +192,9 @@ public class LocalStorageFS implements IFS {
 
 	@Override
 	public Promise<File> mount(elemental2.dom.File file) {
-		return new Promise<>((res, rej) -> {
-			FileReader reader = new FileReader();
-			reader.readAsDataURL(file);
-			reader.onload = __ -> {
-				String b64 = reader.result.asString().substring(reader.result.asString().indexOf(',') + 1);
-				mount(b64, file.name);
-				res.onInvoke(new File("/mnt/" + file.name));
-				return null;
-			};
-			reader.onerror = err -> {
-				rej.onInvoke(err);
-				return null;
-			};
+		return Java.blobToBase64(file).then(b64 -> {
+			mount(b64, file.name);
+			return Promise.resolve(new File("/mnt/" + file.name));
 		});
 	}
 

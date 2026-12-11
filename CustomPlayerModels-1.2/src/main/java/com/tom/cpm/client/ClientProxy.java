@@ -34,7 +34,6 @@ import com.tom.cpm.retro.NetHandlerExt;
 import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.RenderManager;
 import com.tom.cpm.shared.model.TextureSheetType;
 
@@ -57,7 +56,7 @@ public class ClientProxy extends CommonProxy {
 		INSTANCE = this;
 		minecraft = FMLClientHandler.instance().getClient();
 		mc = new MinecraftObject(minecraft);
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		manager = new RenderManager<>(mc.getPlayerRenderManager(), mc.getDefinitionLoader(), e -> GameProfileManager.getProfile(e.username));
 		netHandler = new NetHandlerExt<>((a, b) -> a + "|" + b);
 		netHandler.setExecutor(() -> MCExecutor.ex);
@@ -94,7 +93,7 @@ public class ClientProxy extends CommonProxy {
 			@Override
 			public void tickEnd(EnumSet<TickType> var1, Object... var2) {
 				if (var1.contains(TickType.GAME)) {
-					clientTickEnd();
+					mc.postTick(minecraft.isGamePaused);
 				}
 			}
 
@@ -138,30 +137,11 @@ public class ClientProxy extends CommonProxy {
 	}
 
 	public void clientTickStart() {
-		if(!minecraft.isGamePaused) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		mc.preTick(minecraft.isGamePaused);
 
-			if(minecraft.thePlayer != null && minecraft.thePlayer.onGround && minecraft.gameSettings.keyBindJump.pressed) {
-				manager.jump(minecraft.thePlayer);
-			}
+		if(minecraft.thePlayer != null && !minecraft.isGamePaused && minecraft.thePlayer.onGround && minecraft.gameSettings.keyBindJump.pressed) {
+			manager.jump(minecraft.thePlayer);
 		}
-	}
-
-	public void clientTickEnd() {
-		if (minecraft.thePlayer == null)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.isPressed()) {
-			minecraft.displayGuiScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.isPressed()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isGamePaused);
 	}
 
 	public boolean onRenderName(RenderLiving renderer, EntityLiving entity, double xIn, double yIn, double zIn) {

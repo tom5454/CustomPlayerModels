@@ -18,8 +18,12 @@ import elemental2.core.JsNumber;
 import elemental2.core.JsObject;
 import elemental2.core.JsRegExp;
 import elemental2.core.JsString;
+import elemental2.dom.Blob;
 import elemental2.dom.DomGlobal;
+import elemental2.dom.FileReader;
 import elemental2.promise.Promise;
+import elemental2.promise.Promise.PromiseExecutorCallbackFn.RejectCallbackFn;
+import elemental2.promise.Promise.PromiseExecutorCallbackFn.ResolveCallbackFn;
 import jsinterop.annotations.JsFunction;
 import jsinterop.annotations.JsPackage;
 import jsinterop.annotations.JsType;
@@ -215,7 +219,43 @@ public class Java {
 		});
 	}
 
+	public static <T> void cfToPromise(ResolveCallbackFn<T> resolve, RejectCallbackFn reject, CompletableFuture<T> cf) {
+		cf.handle((v, ex) -> {
+			if (ex != null) {
+				reject.onInvoke(ex);
+			} else {
+				resolve.onInvoke(v);
+			}
+			return null;
+		});
+	}
+
+	public static <T> Promise<T> cfToPromise(CompletableFuture<T> cf) {
+		return new Promise<>((a, b) -> cfToPromise(a, b, cf));
+	}
+
 	public static Throwable convertRejectObject(Object e) {
 		return e instanceof Throwable ? (Throwable) e : new JavaScriptException(e);
+	}
+
+	public static Promise<String> blobToBase64(Blob b) {
+		return new Promise<>((res, rej) -> {
+			FileReader fr = new FileReader();
+			fr.onload = e -> {
+				String r = fr.result.asString();
+				r = r.substring(r.indexOf(',') + 1);
+				res.onInvoke(r);
+				return null;
+			};
+			fr.onerror = e -> {
+				rej.onInvoke(fr.error);
+				return null;
+			};
+			fr.readAsDataURL(b);
+		});
+	}
+
+	public static Promise<byte[]> blobToBytes(Blob b) {
+		return blobToBase64(b).then(s -> Promise.resolve(Base64.getDecoder().decode(s)));
 	}
 }

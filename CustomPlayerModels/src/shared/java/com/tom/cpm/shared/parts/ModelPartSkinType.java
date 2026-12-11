@@ -6,7 +6,7 @@ import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.model.SkinType;
 
-public class ModelPartSkinType implements IModelPart, IResolvedModelPart {
+public class ModelPartSkinType implements IModelPart.Resolved {
 	private SkinType type;
 	public ModelPartSkinType(IOHelper din, ModelDefinition def) throws IOException {
 		int t = din.read();
@@ -15,11 +15,6 @@ public class ModelPartSkinType implements IModelPart, IResolvedModelPart {
 
 	public ModelPartSkinType(SkinType type) {
 		this.type = type;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

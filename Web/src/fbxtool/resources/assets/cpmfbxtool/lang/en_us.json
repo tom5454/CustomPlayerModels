@@ -4,6 +4,7 @@
   "comment.cpm.doNotEdit3": "#########################################################",
   "fbxtool-button.exportGLTF": "Export GLTF",
   "fbxtool-button.setupRig": "Setup Rig",
+  "fbxtool-button.exportFBX": "Export FBX",
   "fbxtool-label.humanoidRig": "Humanoid Rig",
   "fbxtool-label.threeLoading": "Three.js Loading..."
 }

@@ -5,6 +5,8 @@ import java.util.List;
 import com.tom.cpm.web.client.util.I18n;
 
 import elemental2.promise.Promise;
+import jsinterop.annotations.JsPackage;
+import jsinterop.annotations.JsType;
 
 public class WarnEntry implements Comparable<WarnEntry> {
 	private int priority;
@@ -99,5 +101,22 @@ public class WarnEntry implements Comparable<WarnEntry> {
 		public String getMessage() {
 			return I18n.formatBr("bb-label.warn.multiple", super.getMessage(), count);
 		}
+	}
+
+	public WarnDataObject toDTO() {
+		WarnDataObject dto = new WarnDataObject();
+		dto.tooltip = getTooltip();
+		dto.message = getMessage();
+		dto.info = isInfo();
+		dto.quickFix = canQuickFix();
+		return dto;
+	}
+
+	@JsType(isNative = true, namespace = JsPackage.GLOBAL, name = "$$ugwt_m_Object_$$")
+	public static class WarnDataObject {
+		public String tooltip;
+		public String message;
+		public boolean quickFix;
+		public boolean info;
 	}
 }

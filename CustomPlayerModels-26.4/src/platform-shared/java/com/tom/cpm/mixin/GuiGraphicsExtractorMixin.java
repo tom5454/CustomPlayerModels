@@ -7,11 +7,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 
 import com.tom.cpm.client.GuiGraphicsExtractorEx;
 import com.tom.cpm.client.GuiRenderStates.Colored4RectangleRenderState;
@@ -24,7 +23,7 @@ public class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorEx {
 	private @Shadow @Final Matrix3x2fStack pose;
 
 	@Override
-	public void cpm$fillGradient(RenderPipeline renderPipeline, TextureSetup textureSetup, int x0, int y0, int x1, int y1,
+	public void cpm$fillGradient(GuiPipeline renderPipeline, TextureSetup textureSetup, int x0, int y0, int x1, int y1,
 			int topLeft, int topRight, int bottomLeft, int bottomRight) {
 		this.guiRenderState.addGuiElement(
 				new Colored4RectangleRenderState(
@@ -34,7 +33,7 @@ public class GuiGraphicsExtractorMixin implements GuiGraphicsExtractorEx {
 	}
 
 	@Override
-	public void cpm$fill(RenderPipeline renderPipeline, TextureSetup textureSetup, float x0, float y0, float x1, float y1,
+	public void cpm$fill(GuiPipeline renderPipeline, TextureSetup textureSetup, float x0, float y0, float x1, float y1,
 			int color) {
 		this.guiRenderState.addGuiElement(
 				new ColoredRectangleFRenderState(

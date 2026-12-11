@@ -1,5 +1,6 @@
 package com.tom.cpm.blockbench.proxy;
 
+import com.tom.cpm.web.client.WebMC;
 import com.tom.cpm.web.client.resources.Resources;
 import com.tom.cpm.web.client.util.I18n;
 
@@ -21,7 +22,7 @@ public class VueComponent {
 	public JsPropertyMap<VueComponent> components;
 
 	@JsProperty(name = "_dataConst")
-	public JsPropertyMap<String> data;
+	public JsPropertyMap<Object> data;
 
 	@JsProperty(name = "data")
 	public VueDataGet dataGet;
@@ -36,7 +37,7 @@ public class VueComponent {
 
 	@JsFunction
 	public static interface VueDataGet {
-		JsPropertyMap<String> get();
+		JsPropertyMap<Object> get();
 	}
 
 	@JsOverlay
@@ -46,8 +47,9 @@ public class VueComponent {
 		comp.data = Js.uncheckedCast(new JsObject());
 		comp.dataGet = () -> comp.data;
 		comp.template = DomGlobal.atob(Resources.getResource("assets/cpmblockbench/vue/" + name + ".html"));
-		comp.methods.set("i18nGet", (String k) -> I18n.get(k));
+		comp.methods.set("i18nGet", (String k) -> I18n.formatNl(k));
 		comp.methods.set("tl", (String k) -> Global.translate(k));
+		comp.data.set("platform", WebMC.platform);
 		return comp;
 	}
 

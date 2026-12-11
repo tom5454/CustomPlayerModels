@@ -22,7 +22,7 @@ public class GestureC2S implements IC2SPacket {
 
 	@Override
 	public void read(IOHelper pb) throws IOException {
-		gestureData = pb.readByteArray();
+		gestureData = pb.readByteArray(256);
 	}
 
 	@Override

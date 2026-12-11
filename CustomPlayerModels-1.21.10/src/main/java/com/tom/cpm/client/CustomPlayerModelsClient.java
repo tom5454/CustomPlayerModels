@@ -25,13 +25,10 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 import com.tom.cpl.tag.AllTagManagers;
-import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.common.Command;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.gui.SettingsGui;
 
 public class CustomPlayerModelsClient extends ClientBase {
@@ -39,7 +36,7 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	public void preInit(IEventBus bus) {
 		init0();
-		bus.addListener(KeyBindings::init);
+		bus.addListener(CPMKeyBindings::init);
 		bus.addListener(INSTANCE::registerReloadListeners);
 		bus.addListener(INSTANCE::registerPipelines);
 		bus.addListener(INSTANCE::registerPip);
@@ -90,27 +87,12 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	@SubscribeEvent
 	public void clientTickPre(ClientTickEvent.Pre evt) {
-		if(!Minecraft.getInstance().isPaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
-		}
+		mc.preTick(Minecraft.getInstance().isPaused());
 	}
 
 	@SubscribeEvent
 	public void clientTickPost(ClientTickEvent.Post evt) {
-		if (Minecraft.getInstance().player == null)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.consumeClick()) {
-			Minecraft.getInstance().setScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.consumeClick()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(Minecraft.getInstance().isPaused());
+		mc.postTick(Minecraft.getInstance().isPaused());
 	}
 
 	@SubscribeEvent

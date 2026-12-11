@@ -7,7 +7,7 @@ import com.tom.cpm.shared.effects.IRenderEffect;
 import com.tom.cpm.shared.effects.RenderEffects;
 import com.tom.cpm.shared.io.IOHelper;
 
-public class ModelPartRenderEffect implements IModelPart, IResolvedModelPart {
+public class ModelPartRenderEffect implements IModelPart.Resolved {
 	private IRenderEffect effect;
 
 	public ModelPartRenderEffect(IOHelper in, ModelDefinition def) throws IOException {
@@ -20,11 +20,6 @@ public class ModelPartRenderEffect implements IModelPart, IResolvedModelPart {
 
 	public ModelPartRenderEffect(IRenderEffect effect) {
 		this.effect = effect;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

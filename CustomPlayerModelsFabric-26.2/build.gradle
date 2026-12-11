@@ -46,9 +46,9 @@ dependencies {
 	compileOnly("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 	localRuntime("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 	
-	/*modImplementation("com.terraformersmc:modmenu:16.0.0-rc.1") {
+	implementation("com.terraformersmc:modmenu:20.0.2") {
         exclude(group: "net.fabricmc.fabric-api")
-    }*/
+    }
 	
 	implementation('maven.modrinth:sodium:mc26.2-0.9.1-fabric')
 	implementation('maven.modrinth:iris:1.11.2+26.2-fabric')
@@ -85,7 +85,6 @@ sourceSets {
 			srcDir "../CustomPlayerModels/src/shared/java"
 			srcDir "../CustomPlayerModels-26.2/src/platform-shared/java"
 			srcDir "src/rawmc-shared/java"
-			exclude "com/tom/cpm/ModMenu.java"
 		}
 		resources {
 			srcDir "../CustomPlayerModels/src/shared/resources"

@@ -109,8 +109,10 @@ public class TexturesLoaderV1 implements ProjectPartLoader {
 					data.put(name + "Size", size);
 					size.put("x", eTex.provider.size.x);
 					size.put("y", eTex.provider.size.y);
-					if(eTex.provider.texture != null && eTex.isEdited()) {
+					if (eTex.provider.texture != null && eTex.isEdited()) {
 						project.putFile(name + ".png", eTex.getImage(), Image::storeTo);
+					} else {
+						project.delete(name + ".png");
 					}
 					JsonMap dt = texDt.putMap(name);
 					dt.put("customGridSize", eTex.customGridSize);

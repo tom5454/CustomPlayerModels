@@ -52,7 +52,6 @@ import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.RenderManager;
 import com.tom.cpm.shared.model.TextureSheetType;
 
@@ -79,7 +78,7 @@ public class ClientProxy extends CommonProxy {
 		mc = new MinecraftObject(minecraft);
 		FMLCommonHandler.instance().bus().register(this);
 		MinecraftForge.EVENT_BUS.register(this);
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		manager = new RenderManager<>(mc.getPlayerRenderManager(), mc.getDefinitionLoader(), EntityPlayer::getGameProfile);
 		manager.setGPGetters(GameProfile::getProperties, Property::getValue);
 		netHandler = new NetHandlerExt<>(ResourceLocation::new);
@@ -184,28 +183,15 @@ public class ClientProxy extends CommonProxy {
 
 	@SubscribeEvent
 	public void clientTick(ClientTickEvent evt) {
-		if(evt.phase == Phase.START && !minecraft.isGamePaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		if (evt.phase == Phase.START) {
+			mc.preTick(minecraft.isGamePaused());
 
-			if(minecraft.thePlayer != null && minecraft.thePlayer.onGround && minecraft.gameSettings.keyBindJump.getIsKeyPressed()) {
+			if (minecraft.thePlayer != null && !minecraft.isGamePaused() && minecraft.thePlayer.onGround && minecraft.gameSettings.keyBindJump.getIsKeyPressed()) {
 				manager.jump(minecraft.thePlayer);
 			}
+		} else {
+			mc.postTick(minecraft.isGamePaused());
 		}
-
-		if (minecraft.thePlayer == null || evt.phase == Phase.START)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.isPressed()) {
-			minecraft.displayGuiScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.isPressed()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isGamePaused());
 	}
 
 	@SubscribeEvent

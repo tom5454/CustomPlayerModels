@@ -48,8 +48,6 @@ import com.tom.cpm.web.client.LocalStorageFS;
 import com.tom.cpm.web.client.PlayerProfile;
 import com.tom.cpm.web.client.PlayerProfile.PlayerInfo;
 import com.tom.cpm.web.client.java.Java;
-import com.tom.cpm.web.client.util.AsyncResourceException;
-import com.tom.cpm.web.client.util.CDNUtil;
 import com.tom.cpm.web.client.util.CPMApi;
 import com.tom.cpm.web.client.util.GameProfile;
 import com.tom.cpm.web.client.util.ImageIO;
@@ -62,7 +60,6 @@ import elemental2.promise.Promise;
 import jsinterop.base.Js;
 
 public class ViewerGui extends Frame implements IModelDisplayPanel {
-	public static final List<Promise<?>> bgLoading = new ArrayList<>();
 	private String name;
 	private GameProfile profile;
 	private ViewportCamera cam;
@@ -80,40 +77,28 @@ public class ViewerGui extends Frame implements IModelDisplayPanel {
 		animHandler = new AnimationHandler(this::getSelectedDefinition, AnimationMode.GUI);
 		if (name == null)
 			throw new IllegalArgumentException("Missing query parameter: name");
-		if(name.startsWith("https:")) {
+		if(name.startsWith("https://") || name.startsWith("http://")) {
 			String url = name;
 			name = "Web";
 			profile = new GameProfile(UUID.randomUUID(), "Web");
-			if(url.startsWith("https://cdn.discordapp.com/attachments/"))
-				CPMApi.fetch("file", url).then(f -> {
-					try {
-						fileData = ModelFile.load(new ByteArrayInputStream(Base64.getDecoder().decode((String) f.get("data"))));
-						initModel(null);
-					} catch (IOException e1) {
-						errorLoading(e1);
-						e1.printStackTrace();
-					}
-					return null;
-				}).catch_(e -> {
-					errorLoading(e);
-					return null;
-				});
-			else if(CDNUtil.isCDNLink(url))
-				CDNUtil.fetchFromCDN(url).then(f -> {
-					try {
-						fileData = ModelFile.load(new ByteArrayInputStream(Base64.getDecoder().decode(f)));
-						initModel(null);
-					} catch (IOException e1) {
-						errorLoading(e1);
-						e1.printStackTrace();
-					}
-					return null;
-				}).catch_(e -> {
-					errorLoading(e);
-					return null;
-				});
-			else
-				errorLoading(gui.i18nFormat("web-label.viewer.invaidURL"));
+			DomGlobal.fetch(url).catch_(e -> {
+				return Promise.<Response>reject(gui.i18nFormat("web-label.viewer.invaidURL"));
+			}).then(r -> {
+				if (!r.ok)return Promise.reject("Error loading model: " + r.status);
+				return r.blob();
+			}).then(b -> Java.blobToBytes(b)).then(b64 -> {
+				try {
+					fileData = ModelFile.load(new ByteArrayInputStream(b64));
+					initModel(null);
+				} catch (IOException e1) {
+					errorLoading(e1);
+					e1.printStackTrace();
+				}
+				return null;
+			}).catch_(e -> {
+				errorLoading(e);
+				return null;
+			});
 		} else {
 			CPMApi.fetch("search", name).then(this::loadProfile).then(this::initModel).catch_(e -> {
 				errorLoading(e);
@@ -400,8 +385,7 @@ public class ViewerGui extends Frame implements IModelDisplayPanel {
 		return def;
 	}
 
-	private int initCalled = 2;
-	private boolean initRunning, controlsSent;
+	private boolean controlsSent;
 
 	@SuppressWarnings("unchecked")
 	private Promise<Object> initModel(Object[] unused) {
@@ -509,14 +493,13 @@ public class ViewerGui extends Frame implements IModelDisplayPanel {
 						case CLEANED_UP:
 							break;
 						case ERRORRED:
-							if(d.getError() instanceof AsyncResourceException)setLoadingText(gui.i18nFormat("label.cpm.loading") + getProgress());
-							else setLoadingText(gui.i18nFormat("label.cpm.errorLoadingModel", d.getError().toString()));
+							setLoadingText(gui.i18nFormat("label.cpm.errorLoadingModel", d.getError().toString()));
 							break;
 						case LOADED:
 							break;
 						case NEW:
 						case RESOLVING:
-							setLoadingText(gui.i18nFormat("label.cpm.loading") + getProgress());
+							setLoadingText(gui.i18nFormat("label.cpm.loading"));
 							break;
 						case SAFETY_BLOCKED:
 							setLoadingText(gui.i18nFormat("label.cpm.safetyBlocked"));
@@ -540,49 +523,28 @@ public class ViewerGui extends Frame implements IModelDisplayPanel {
 				return btn == 1 || gui.isShiftDown();
 			}
 		};
-		modelPanel.setLoadingText(gui.i18nFormat("label.cpm.loading") + getProgress());
+		modelPanel.setLoadingText(gui.i18nFormat("label.cpm.loading"));
 		modelPanel.setBackgroundColor(gui.getColors().panel_background);
 		modelPanel.setBounds(new Box(0, 0, width, height));
 		addElement(modelPanel);
 	}
 
-	private String getProgress() {
-		return " (" + (2 - initCalled) + "/2)";
-	}
-
-	@SuppressWarnings("unchecked")
 	@Override
 	public ModelDefinition getSelectedDefinition() {
 		if(player == null)return null;
-		if (initCalled > 0 && !initRunning) {
-			ModelDefinition def = player.getModelDefinition0();
-			if(def != null && def.getResolveState() == ModelLoadingState.ERRORRED) {
-				initCalled--;
-				initRunning = true;
-				DomGlobal.console.log("Model loading finished waiting for bg resources");
-				Promise.all(bgLoading.stream().toArray(Promise[]::new)).then(v -> {
-					bgLoading.clear();
-					DomGlobal.console.log("Bg resources loaded, reloading models");
-					MinecraftClientAccess.get().getDefinitionLoader().clearCache();
-					initModel(null);
-					initRunning = false;
-					return null;
-				});
-			} else if (def != null && def.getResolveState() == ModelLoadingState.LOADED && !controlsSent) {
-				sendControls(def);
-				updateState();
-				controlsSent = true;
-			}
-		}
 		ModelDefinition d = player.getModelDefinition();
+		if (d != null && !controlsSent) {
+			sendControls(d);
+			updateState();
+			controlsSent = true;
+		}
 		if(d != null) {
 			return d;
 		}
 		d = player.getModelDefinition0();
 		if(d != null) {
 			ModelLoadingState st = d.getResolveState();
-			if(st == ModelLoadingState.NEW || st == ModelLoadingState.RESOLVING || st == ModelLoadingState.ERRORRED ||
-					d.getError() instanceof AsyncResourceException)
+			if(st == ModelLoadingState.NEW || st == ModelLoadingState.RESOLVING || st == ModelLoadingState.ERRORRED)
 				return null;
 		}
 		if(def != null)return def.getNow(null);
@@ -622,16 +584,6 @@ public class ViewerGui extends Frame implements IModelDisplayPanel {
 			}
 		}
 		sb.append("</div></div>");
-	}
-
-	public static void addBgLoad(CompletableFuture<?> cf) {
-		bgLoading.add(new Promise<>((res, rej) -> {
-			cf.handle((v, e) -> {
-				if(e != null)rej.onInvoke(e);
-				else res.onInvoke(v);
-				return null;
-			});
-		}));
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import java.util.function.Function;
 import com.tom.cpl.block.BiomeHandler;
 import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.IGui;
-import com.tom.cpl.gui.IKeybind;
 import com.tom.cpl.gui.elements.Panel;
 import com.tom.cpl.render.RenderTypeBuilder;
 import com.tom.cpl.tag.AllTagManagers;
@@ -16,6 +15,7 @@ import com.tom.cpl.util.DynamicTexture.ITexture;
 import com.tom.cpl.util.ImageIO.IImageIO;
 import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
+import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.ScaleData;
 import com.tom.cpm.shared.model.SkinType;
 import com.tom.cpm.shared.network.ModelEventType;
@@ -53,7 +53,6 @@ public interface MinecraftClientAccess {
 	int getEncodedGesture();
 	void setEncodedGesture(int value);
 	boolean isInGame();
-	List<IKeybind> getKeybinds();
 	File getGameDir();
 	NetHandler<?, ?, ?> getNetHandler();
 	void openGui(Function<IGui, Frame> creator);
@@ -106,5 +105,29 @@ public interface MinecraftClientAccess {
 
 	default boolean requiresSelfEventForAnimation(ModelEventType type) {
 		return false;
+	}
+
+	default void preTick(boolean paused) {
+		if (!paused) {
+			getPlayerRenderManager().getAnimationEngine().tick();
+		}
+	}
+
+	default void postTick(boolean paused) {
+		if (!isInGame()) {
+			return;
+		}
+
+		if(KeyBindings.gestureMenuBinding.consumeClick()) {
+			openGui(GestureGui::new);
+		}
+
+		if(KeyBindings.renderToggleBinding.consumeClick()) {
+			Player.setEnableRendering(!Player.isEnableRendering());
+		}
+
+		getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
+
+		MinecraftCommonAccess.get().getApi().clientApi().tickListeners(paused);
 	}
 }

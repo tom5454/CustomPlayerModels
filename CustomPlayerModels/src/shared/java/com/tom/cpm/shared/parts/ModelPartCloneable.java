@@ -9,7 +9,7 @@ import com.tom.cpm.shared.definition.SafetyException.BlockReason;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.io.IOHelper.ImageBlock;
 
-public class ModelPartCloneable implements IModelPart, IResolvedModelPart {
+public class ModelPartCloneable implements IModelPart.Resolved {
 	public String name;
 	public String desc;
 	public Image icon;
@@ -31,11 +31,6 @@ public class ModelPartCloneable implements IModelPart, IResolvedModelPart {
 		this.name = name;
 		this.desc = desc;
 		this.icon = icon;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

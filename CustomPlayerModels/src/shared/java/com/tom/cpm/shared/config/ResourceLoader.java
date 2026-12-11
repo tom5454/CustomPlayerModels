@@ -3,18 +3,24 @@ package com.tom.cpm.shared.config;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
 import com.tom.cpl.text.FormatText;
 import com.tom.cpl.util.LocalizedIOException;
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.definition.Link;
 import com.tom.cpm.shared.definition.ModelDefinition;
 
 public interface ResourceLoader {
 	byte[] loadResource(String path, ResourceEncoding enc, ModelDefinition def) throws IOException;
 
-	default byte[] loadResource(Link link, ResourceEncoding enc, ModelDefinition def) throws IOException {
-		return loadResource(link.getPath(), enc, def);
+	default CompletableFuture<byte[]> loadResource(Link link, ResourceEncoding enc, ModelDefinition def) {
+		try {
+			return CompletableFuture.completedFuture(loadResource(link.getPath(), enc, def));
+		} catch (Exception e) {
+			return Util.exceptionally(e);
+		}
 	}
 
 	public static enum ResourceEncoding {

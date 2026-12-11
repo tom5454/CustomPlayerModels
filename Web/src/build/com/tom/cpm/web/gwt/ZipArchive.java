@@ -8,6 +8,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -57,6 +58,7 @@ public class ZipArchive {
 		queue.push(new ZEntry(root, ""));
 		ZipArchive.ZEntry directory;
 		try (ZipOutputStream zout = new ZipOutputStream(os)) {
+			zout.setLevel(Deflater.BEST_COMPRESSION);
 			while (!queue.isEmpty()) {
 				directory = queue.pop();
 				for (java.util.Map.Entry<String, ZipArchive.Entry> e : directory.entry.children.entrySet()) {

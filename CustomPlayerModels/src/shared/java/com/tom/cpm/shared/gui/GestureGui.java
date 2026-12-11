@@ -18,6 +18,7 @@ import com.tom.cpl.gui.elements.ScrollPanel;
 import com.tom.cpl.gui.elements.Tooltip;
 import com.tom.cpl.gui.util.FlowLayout;
 import com.tom.cpl.math.Box;
+import com.tom.cpm.shared.KeyBindings;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.MinecraftClientAccess.ServerStatus;
 import com.tom.cpm.shared.MinecraftObjectHolder;
@@ -129,13 +130,11 @@ public class GestureGui extends Frame implements IGestureButtonContainer {
 		String bindingInfo, bindingKeys, bindingTt;
 		{
 			int i = 0;
-			for(IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
-				if(kb.getName().startsWith("qa")) {
-					i++;
-					String k = kb.getBoundKey();
-					if(k.isEmpty())k = gui.i18nFormat("label.cpm.key_unbound");
-					keys.add(gui.i18nFormat("key.cpm.qa_" + i) + ": " + k);
-				}
+			for(IKeybind kb : KeyBindings.quickAccess) {
+				i++;
+				String k = kb.getBoundKey();
+				if(k.isEmpty())k = gui.i18nFormat("label.cpm.key_unbound");
+				keys.add(gui.i18nFormat("key.cpm.qa_" + i) + ": " + k);
 			}
 			StringBuilder tt = new StringBuilder();
 			tt.append(gui.i18nFormat("label.cpm.quick_key_info"));
@@ -197,19 +196,7 @@ public class GestureGui extends Frame implements IGestureButtonContainer {
 				this.buttons.forEach(IGestureButton::updateKeybinds);
 			}
 		} else if(def != null && (this.state == ModelLoadingState.ERRORRED || this.state == ModelLoadingState.SAFETY_BLOCKED)) {
-			String txt = "";
-			switch (this.state) {
-			case ERRORRED:
-				txt = gui.i18nFormat("label.cpm.errorLoadingModel", def.getError().toString());
-				break;
-
-			case SAFETY_BLOCKED:
-				txt = gui.i18nFormat("label.cpm.safetyBlocked");
-				break;
-
-			default:
-				break;
-			}
+			String txt = def.getStatus().toString(gui);
 			if(def.getBlockReason() == BlockReason.UUID_LOCK)txt = gui.i18nFormat("label.cpm.uuidBlocked");
 			p.addElement(new Label(gui, txt).setBounds(new Box(width / 2 - gui.textWidth(txt) / 2, height / 2 - 4, 0, 0)));
 			txt = gui.i18nFormat("label.cpm.checkErrorLog");
@@ -279,14 +266,7 @@ public class GestureGui extends Frame implements IGestureButtonContainer {
 		btnCleanCache.setBounds(new Box(0, 0, 160, 20));
 		btnPanel2.addElement(btnCleanCache);
 
-		IKeybind rtkb = null;
-		for(IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
-			if(kb.getName().startsWith("renderToggle")) {
-				rtkb = kb;
-			}
-		}
-
-		String k = rtkb == null ? "?" : rtkb.getBoundKey();
+		String k = KeyBindings.renderToggleBinding.getBoundKey();
 		if(k.isEmpty())k = gui.i18nFormat("label.cpm.key_unbound");
 
 		Checkbox chbxRender = new Checkbox(gui, gui.i18nFormat("button.cpm.render_models", k));
@@ -365,16 +345,14 @@ public class GestureGui extends Frame implements IGestureButtonContainer {
 	@Override
 	public BoundKeyInfo getBoundKey(String id) {
 		ConfigEntry ce = getEntryForModel(false);
-		for (IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
-			if (kb.getName().startsWith("qa")) {
-				String c = ce.getString(kb.getName(), null);
-				if (c != null && c.equals(id)) {
-					String kbn = kb.getName();
-					String kbMode = ce.getString(kb.getName() + "_mode", "press");
-					String k = kb.getBoundKey();
-					if(k.isEmpty())k = null;
-					return new BoundKeyInfo(kbn, kbMode, k);
-				}
+		for (IKeybind kb : KeyBindings.quickAccess) {
+			String c = ce.getString(kb.getName(), null);
+			if (c != null && c.equals(id)) {
+				String kbn = kb.getName();
+				String kbMode = ce.getString(kb.getName() + "_mode", "press");
+				String k = kb.getBoundKey();
+				if(k.isEmpty())k = null;
+				return new BoundKeyInfo(kbn, kbMode, k);
 			}
 		}
 		return null;

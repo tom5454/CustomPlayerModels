@@ -304,24 +304,28 @@ public class Generators {
 
 	public static void loadTextures(Editor editor, RootGroups group, BiConsumer<TextureSheetType, ETextures> texs) {
 		Arrays.stream(group.types).map(group::getTexSheet).distinct().forEach(tx -> {
+			ETextures tex;
+			Image def = new Image(tx.getDefSize().x, tx.getDefSize().y);
+			try(InputStream is = ModelDefinitionLoader.class.getResourceAsStream("/assets/cpm/textures/template/" + tx.name().toLowerCase(Locale.ROOT) + ".png")) {
+				def = Image.loadFrom(is);
+			} catch (IOException e) {
+			}
 			if(!editor.textures.containsKey(tx)) {
-				ETextures tex = new ETextures(editor, tx);
+				tex = new ETextures(editor, tx);
 				texs.accept(tx, tex);
 				tex.provider.size = tx.getDefSize();
-				Image def = new Image(tex.provider.size.x, tex.provider.size.y);
-				try(InputStream is = ModelDefinitionLoader.class.getResourceAsStream("/assets/cpm/textures/template/" + tx.name().toLowerCase(Locale.ROOT) + ".png")) {
-					def = Image.loadFrom(is);
-				} catch (IOException e) {
-				}
 				tex.setDefaultImg(def);
 				tex.setImage(new Image(def));
 				tex.markDirty();
 				tex.setEdited(tx.texType == null && tx.editable);
 				tex.setChangedLocally(false);
-				if(tx.texType != null) {
-					Player<?> profile = MinecraftClientAccess.get().getClientPlayer();
-					profile.getTextures().load().thenRun(() -> loadTexture(tex, profile, tx.texType));
-				}
+			} else {
+				tex = editor.textures.get(tx);
+				tex.setDefaultImg(def);
+			}
+			if (tx.texType != null) {
+				Player<?> profile = MinecraftClientAccess.get().getClientPlayer();
+				profile.getTextures().load().thenRun(() -> loadTexture(tex, profile, tx.texType));
 			}
 		});
 	}

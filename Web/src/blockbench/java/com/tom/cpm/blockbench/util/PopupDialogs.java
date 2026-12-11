@@ -3,56 +3,36 @@ package com.tom.cpm.blockbench.util;
 import java.util.List;
 import java.util.function.Function;
 
-import com.tom.cpm.blockbench.PluginStart;
 import com.tom.cpm.blockbench.convert.WarnEntry;
+import com.tom.cpm.blockbench.convert.WarnEntry.WarnDataObject;
 import com.tom.cpm.blockbench.proxy.Dialog;
+import com.tom.cpm.blockbench.proxy.VueComponent;
 import com.tom.cpm.web.client.WebMC;
 import com.tom.cpm.web.client.util.Clipboard;
 import com.tom.cpm.web.client.util.I18n;
 import com.tom.ugwt.client.ExceptionUtil;
-import com.tom.ugwt.client.GlobalFunc;
 
 import elemental2.core.JsError;
 import elemental2.dom.DomGlobal;
 import elemental2.promise.Promise;
 import elemental2.promise.Promise.PromiseExecutorCallbackFn.ResolveCallbackFn;
 import jsinterop.annotations.JsFunction;
+import jsinterop.base.Js;
 
 public class PopupDialogs {
-	public static Dialog errorDialog;
-	public static Dialog infoDialog;
-	public static Dialog warnDialog;
-	public static GlobalFunc copyErrorFunc;
-
-	static {
-		Dialog.DialogProperties dctr = new Dialog.DialogProperties();
-		dctr.id = "cpm_error";
-		dctr.title = I18n.get("bb-label.error.title");
-		dctr.lines = new String[] {"?"};
-		dctr.singleButton = true;
-		errorDialog = new Dialog(dctr);
-
-		dctr = new Dialog.DialogProperties();
-		dctr.id = "cpm_warn";
-		dctr.title = I18n.get("label.cpm.warning");
-		dctr.lines = new String[] {"?"};
-		warnDialog = new Dialog(dctr);
-
-		dctr = new Dialog.DialogProperties();
-		dctr.id = "cpm_info";
-		dctr.title = I18n.get("label.cpm.info");
-		dctr.lines = new String[] {"?"};
-		infoDialog = new Dialog(dctr);
-
-		copyErrorFunc = GlobalFunc.pushGlobalFunc(CopyErrorCallback.class, err -> Clipboard.writeText(DomGlobal.atob(err)));
-		PluginStart.cleanup.add(copyErrorFunc);
-	}
 
 	public static void displayError(String msg, Object err) {
 		if(err instanceof PopupDialogs.CancelException)return;
 		if(err instanceof UserException) {
 			UserException ex = (UserException) err;
-			errorDialog.setLines("<p>" + msg + "<br>" + ex.getMessage() + "</p>");
+
+			Dialog.DialogProperties dctr = new Dialog.DialogProperties();
+			dctr.id = "cpm_error";
+			dctr.title = I18n.get("bb-label.error.title");
+			dctr.component = new VueComponent();
+			dctr.component.template = "<p>" + msg + "<br>" + ex.getMessage() + "</p>";
+			dctr.singleButton = true;
+			Dialog errorDialog = new Dialog(dctr);
 			errorDialog.show();
 			return;
 		}
@@ -70,19 +50,39 @@ public class PopupDialogs {
 			errorMsg = msg + "\n" + err;
 		}
 		errorMsg += "\nPlatform: " + WebMC.platform;
-		errorDialog.setLines("<p>" + msg + "<br>" + err.toString() + "<br>" + I18n.get("bb-label.pleaseReport") + "<br>" + "Platform: " + WebMC.platform + "<br>" + "<button onclick='" + copyErrorFunc + "(\"" + DomGlobal.btoa(errorMsg) + "\")'>" + I18n.get("bb-button.copyErrorMsg") + "</button></p>");
+		Dialog.DialogProperties dctr = new Dialog.DialogProperties();
+		dctr.id = "cpm_error";
+		dctr.title = I18n.get("bb-label.error.title");
+		VueComponent cm = VueComponent.create("error_detailed");
+		final String fErrorMsg = errorMsg;
+		cm.setMethod("copyError", () -> {
+			Clipboard.writeText(fErrorMsg);
+		});
+		cm.data.set("message", msg);
+		cm.data.set("error", err.toString());
+		dctr.component = cm;
+		dctr.singleButton = true;
+		Dialog errorDialog = new Dialog(dctr);
 		errorDialog.show();
 	}
 
 	public static void displayMessage(String msg) {
-		infoDialog.setLines("<p>" + msg + "</p>");
+		var dctr = new Dialog.DialogProperties();
+		dctr.id = "cpm_info";
+		dctr.title = I18n.get("label.cpm.info");
+		dctr.component = new VueComponent();
+		dctr.component.template = "<p>" + msg + "</p>";
+		var infoDialog = new Dialog(dctr);
 		infoDialog.show();
 	}
 
 	public static class CancelException extends Exception {
+		private static final long serialVersionUID = 1794220451146046383L;
 	}
 
 	public static class UserException extends Exception {
+		private static final long serialVersionUID = -2523123843887951175L;
+
 		public UserException(String message) {
 			super(message);
 		}
@@ -106,23 +106,27 @@ public class PopupDialogs {
 		private WarnCallback cb;
 		private List<WarnEntry> ent;
 		private boolean quickFixed;
-		private GlobalFunc quickFixFunc;
 		private ResolveCallbackFn<Void> res;
+		private Dialog dialog;
 
 		public WarnDialogHandler(List<WarnEntry> ent, WarnCallback cb) {
 			this.ent = ent;
 			this.cb = cb;
+
+			var dctr = new Dialog.DialogProperties();
+			dctr.id = "cpm_warn";
+			dctr.title = I18n.get("label.cpm.warning");
+			dialog = new Dialog(dctr);
 		}
 
 		public Promise<Void> display() {
-			return new Promise<Void>((res, rej) -> {
+			return new Promise<>((res, rej) -> {
 				this.res = res;
-				quickFixFunc = GlobalFunc.pushGlobalFunc(QuickFixCallback.class, this::applyQuickFix);
-				warnDialog.onCancel = () -> {
+				dialog.onCancel = () -> {
 					rej.onInvoke(new CancelException());
 					return true;
 				};
-				warnDialog.onConfirm = dr -> {
+				dialog.onConfirm = dr -> {
 					if(quickFixed) {
 						res.onInvoke(cb.updateState(w -> Promise.resolve((Void) null)));
 					} else {
@@ -130,9 +134,7 @@ public class PopupDialogs {
 					}
 					return true;
 				};
-				fillWarnDialog(ent, quickFixFunc);
-			}).finally_(() -> {
-				if(quickFixFunc != null)quickFixFunc.run();
+				fillWarnDialog();
 			});
 		}
 
@@ -141,10 +143,10 @@ public class PopupDialogs {
 				if(f) {
 					cb.updateState(w -> {
 						this.ent = w;
-						fillWarnDialog(w, quickFixFunc);
+						fillWarnDialog();
 						return Promise.reject(null);
 					}).then(__ -> {
-						warnDialog.hide();
+						dialog.hide();
 						res.onInvoke((Void) null);
 						return null;
 					}).catch_(e -> null);
@@ -152,6 +154,21 @@ public class PopupDialogs {
 				return null;
 			});
 			quickFixed = true;
+		}
+
+		private void fillWarnDialog() {
+			dialog.hide();
+			dialog.object = null;
+			var c = VueComponent.create("convert_warnings");
+			var data = ent.stream().filter(w -> !w.isFixed()).sorted().map(WarnEntry::toDTO).toArray(WarnDataObject[]::new);
+			c.methods.set("quickFix", warnObj -> {
+				int ind = Js.asInt(warnObj);
+				applyQuickFix(ind);
+				return null;
+			});
+			c.data.set("warnings", data);
+			dialog.component = c;
+			dialog.show();
 		}
 	}
 
@@ -168,27 +185,5 @@ public class PopupDialogs {
 
 	public static Promise<Void> displayWarning(WarnCallback cb, List<WarnEntry> ent) {
 		return new WarnDialogHandler(ent, cb).display();
-	}
-
-	private static void fillWarnDialog(List<WarnEntry> ent, GlobalFunc quickFix) {
-		StringBuilder sb = new StringBuilder();
-		sb.append("<div style='display: flex;flex-direction: column;'>");
-		ent.stream().filter(w -> !w.isFixed()).sorted().forEach(w -> {
-			String msg = w.getMessage();
-			sb.append("<div class='tool widget cpm_warn_msg' style='text-align: left; display: flex; flex: 1; justify-content: space-between;'>");
-			if(w.getTooltip() != null) {
-				sb.append("<div class='tooltip' style='margin-left: 0px;'>" + w.getTooltip() + "</div>");
-			}
-			sb.append("<div style='align-self: center;'>");
-			sb.append(msg);
-			sb.append("</div>");
-			if(w.canQuickFix()) {
-				sb.append("<div><button onclick='" + quickFix + "(" + ent.indexOf(w) + ")'>" + I18n.get(w.isInfo() ? "label.cpm.info" : "bb-button.autoFix") + "</button></div>");
-			}
-			sb.append("</div>");
-		});
-		sb.append("</div>");
-		warnDialog.setLines(sb.toString());
-		warnDialog.show();
 	}
 }

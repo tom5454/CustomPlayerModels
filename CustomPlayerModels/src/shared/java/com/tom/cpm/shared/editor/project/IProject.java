@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import com.tom.cpl.util.ThrowingConsumer;
@@ -17,6 +18,7 @@ import com.tom.cpl.util.ThrowingFunction;
 public interface IProject {
 	byte[] getEntry(String path);
 	List<String> listEntires(String path);
+	<T> void future(CompletableFuture<T> cf, Consumer<T> apply);
 
 	default InputStream getAsStream(String path) throws IOException {
 		byte[] dt = getEntry(path);

@@ -2,7 +2,6 @@ package com.tom.cpm.web.client;
 
 import java.io.File;
 import java.net.Proxy;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +15,6 @@ import com.tom.cpl.block.entity.EntityTypeHandler;
 import com.tom.cpl.config.ModConfigFile;
 import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.IGui;
-import com.tom.cpl.gui.IKeybind;
 import com.tom.cpl.gui.elements.ListPicker;
 import com.tom.cpl.gui.elements.MessagePopup;
 import com.tom.cpl.gui.elements.Panel;
@@ -63,8 +61,6 @@ import com.tom.cpm.web.client.render.FullScreenButton;
 import com.tom.cpm.web.client.render.GuiImpl;
 import com.tom.cpm.web.client.render.RenderSystem;
 import com.tom.cpm.web.client.resources.Resources;
-import com.tom.cpm.web.client.util.AsyncResourceException;
-import com.tom.cpm.web.client.util.CPMApi;
 import com.tom.cpm.web.client.util.GameProfile;
 import com.tom.cpm.web.client.util.I18n;
 import com.tom.cpm.web.client.util.ImageIO;
@@ -230,11 +226,6 @@ public class WebMC implements MinecraftClientAccess, MinecraftCommonAccess, ILog
 	}
 
 	@Override
-	public List<IKeybind> getKeybinds() {
-		return Collections.emptyList();
-	}
-
-	@Override
 	public File getGameDir() {
 		return root;
 	}
@@ -289,7 +280,6 @@ public class WebMC implements MinecraftClientAccess, MinecraftCommonAccess, ILog
 
 	@Override
 	public void info(String text, Throwable thr) {
-		if(thr instanceof AsyncResourceException)return;
 		StringBuilder sb = new StringBuilder();
 		sb.append(text);
 		sb.append('\n');
@@ -304,7 +294,6 @@ public class WebMC implements MinecraftClientAccess, MinecraftCommonAccess, ILog
 
 	@Override
 	public void error(String text, Throwable thr) {
-		if(thr instanceof AsyncResourceException)return;
 		StringBuilder sb = new StringBuilder();
 		sb.append(text);
 		sb.append('\n');
@@ -319,7 +308,6 @@ public class WebMC implements MinecraftClientAccess, MinecraftCommonAccess, ILog
 
 	@Override
 	public void warn(String text, Throwable thr) {
-		if(thr instanceof AsyncResourceException)return;
 		StringBuilder sb = new StringBuilder();
 		sb.append(text);
 		sb.append('\n');
@@ -382,8 +370,8 @@ public class WebMC implements MinecraftClientAccess, MinecraftCommonAccess, ILog
 				if(url != null) {
 					Editor e = ((EditorGui)panel).getEditor();
 					e.setInfoMsg.accept(Pair.of(20000, gui.i18nFormat("web-label.loadFromURL")));
-					CPMApi.fetch("file", url).then(f -> {
-						FS.mount((String) f.get("data"), "download.cpmproject");
+					DomGlobal.fetch(url).then(r -> r.blob()).then(b -> Java.blobToBase64(b)).then(b64 -> {
+						FS.mount(b64, "download.cpmproject");
 						e.load(new File("/mnt/download.cpmproject")).handle((v, ex) -> {
 							if(ex != null) {
 								Log.warn("Error loading project file", ex);

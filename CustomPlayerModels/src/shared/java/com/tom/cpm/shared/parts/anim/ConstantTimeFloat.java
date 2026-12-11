@@ -27,7 +27,9 @@ public class ConstantTimeFloat implements AnimationFrameData {
 		SerializedAnimation cA = state.getAnim();
 		InterpolatorType intType = block.readEnum(InterpolatorType.VALUES);
 		int frames = block.readVarInt();
+		if (frames > Short.MAX_VALUE)throw new IOException("Too many frames");
 		int compCount = block.readVarInt();
+		if (compCount > Short.MAX_VALUE)throw new IOException("Too many components");
 		for (int i = 0; i < compCount; i++) {
 			int channelID = block.readVarInt();
 			AnimatorChannel ch = cA.animatorChannels.get(channelID);

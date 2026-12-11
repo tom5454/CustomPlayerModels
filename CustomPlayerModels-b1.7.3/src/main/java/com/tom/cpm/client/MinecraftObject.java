@@ -16,7 +16,6 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import com.tom.cpl.block.BiomeHandler;
 import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.IGui;
-import com.tom.cpl.gui.IKeybind;
 import com.tom.cpl.render.RenderTypeBuilder;
 import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpl.util.AWTImageIO;
@@ -139,11 +138,6 @@ public class MinecraftObject implements MinecraftClientAccess {
 	@Override
 	public Object getCurrentPlayerIDObject() {
 		return mc.player != null ? GameProfileManager.getProfile(mc.player.name) : null;
-	}
-
-	@Override
-	public List<IKeybind> getKeybinds() {
-		return KeyBindings.kbs;
 	}
 
 	@Override

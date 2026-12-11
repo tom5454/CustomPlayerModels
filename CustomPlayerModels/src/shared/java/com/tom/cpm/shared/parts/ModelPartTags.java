@@ -12,7 +12,7 @@ import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.editor.tags.EditorTagManager;
 import com.tom.cpm.shared.io.IOHelper;
 
-public class ModelPartTags implements IModelPart, IResolvedModelPart {
+public class ModelPartTags implements IModelPart.Resolved {
 	private TagType type;
 	private Map<String, List<String>> tags;
 
@@ -35,11 +35,6 @@ public class ModelPartTags implements IModelPart, IResolvedModelPart {
 	public ModelPartTags(TagType type, EditorTagManager<?> tagMngr) {
 		this.type = type;
 		tags = tagMngr.toMap();
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

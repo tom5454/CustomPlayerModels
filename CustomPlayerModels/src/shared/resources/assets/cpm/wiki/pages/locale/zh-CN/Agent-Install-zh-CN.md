@@ -1,6 +1,14 @@
+> [!NOTE]
+> 此页面缺少源中的一些章节。
+> 查看此页面的英文版本：[跳转](https://github.com/tom5454/CustomPlayerModels/wiki/Agent-Install)
+
 <a name="java-agent-installation"/>
 
 ## Java 代理安装
+> [!NOTE]
+> 本章可能已过时。
+> 查看本页的英文版本：[跳转](https://github.com/tom5454/CustomPlayerModels/wiki/Agent-Install#java-agent-installation)
+
 
 Minecraft 1.2.5 版本的 CPM 是一个 Java 代理。
 

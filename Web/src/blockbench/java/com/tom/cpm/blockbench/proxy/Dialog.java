@@ -25,9 +25,7 @@ public class Dialog {
 
 	public Dialog(DialogProperties ctr) {}
 
-	@Deprecated
-	private String[] lines;
-	private Object object;
+	public Object object;
 	public CallbackConfirm onConfirm;
 	public CallbackCancel onCancel;
 	public VueComponent component;
@@ -42,8 +40,6 @@ public class Dialog {
 		public CallbackButton onButton;
 		public CallbackFormChange onFormChange;
 		public CallbackBuild onOpen;
-		@Deprecated
-		public String[] lines;
 		public String[] buttons;
 		public boolean singleButton;
 		public int width, confirmIndex, cancelIndex;
@@ -240,12 +236,4 @@ public class Dialog {
 
 	public native void show();
 	public native void hide();
-
-	@JsOverlay
-	@Deprecated
-	public final void setLines(String... lines) {
-		hide();
-		this.lines = lines;
-		this.object = null;
-	}
 }

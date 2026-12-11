@@ -25,6 +25,7 @@ import com.tom.cpl.util.ImageIO;
 public class IOHelper implements DataInput, DataOutput, Closeable {
 	private static final int DIV = Short.MAX_VALUE / Vec3f.MAX_POS;
 	private static final int MAX_BLOCK_SIZE = 16 * 1024 * 1024;
+	private static final int MAX_UTF = Short.MAX_VALUE;
 	private DataInputStream din;
 	private DataOutputStream dout;
 	private ByteArrayOutputStream baos;
@@ -135,6 +136,7 @@ public class IOHelper implements DataInput, DataOutput, Closeable {
 		int i = readVarInt();
 		if(i < 0)throw new IOException();
 		if(i == 0)return "";
+		if(i > MAX_UTF)throw new IOException();
 		byte[] s = new byte[i];
 		readFully(s);
 		return new String(s, StandardCharsets.UTF_8);
@@ -389,10 +391,14 @@ public class IOHelper implements DataInput, DataOutput, Closeable {
 
 	public IOHelper writeNextBlock() {
 		return new IOHelper(new ByteArrayOutputStream() {
+			private boolean closed = false;
+
 			@Override
 			public void close() throws IOException {
+				if (closed)return;
 				writeVarInt(count);
 				writeTo(dout);
+				closed = true;
 			}
 		});
 	}
@@ -501,9 +507,14 @@ public class IOHelper implements DataInput, DataOutput, Closeable {
 	}
 
 	public byte[] readByteArray() throws IOException {
+		return readByteArray(MAX_BLOCK_SIZE);
+	}
+
+	public byte[] readByteArray(int maxSize) throws IOException {
 		int i = readVarInt();
 		if(i < 0)throw new IOException();
 		if(i == 0)return new byte[0];
+		if(i > maxSize)throw new IOException("Byte array too big");
 		byte[] s = new byte[i];
 		readFully(s);
 		return s;

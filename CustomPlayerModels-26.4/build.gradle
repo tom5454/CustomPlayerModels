@@ -32,7 +32,7 @@ repositories {
 }
 
 base {
-    archivesName = 'CustomPlayerModels-26.3'
+    archivesName = 'CustomPlayerModels-26.4'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)

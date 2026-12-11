@@ -33,5 +33,7 @@
   "web-label.viewer.mode.model": "Model (.cpmmodel)",
   "web-label.pasteClient": "Paste Client",
   "web-label.language.reloadRequired.title": "Reload Required",
-  "web-label.language.reloadRequired.desc": "Page reload is required to switch the language."
+  "web-label.language.reloadRequired.desc": "Page reload is required to switch the language.",
+  "web-label.modview.layer": "Value Pose",
+  "web-label.modview.texture": "Texture Sheet"
 }

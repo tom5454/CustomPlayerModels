@@ -20,8 +20,8 @@ public class CPMWebInterface {
 
 	private static void start() {
 		DomGlobal.console.log("CPM web starting");
-		System.setOut(new LoggingPrintStream("STDOUT", DomGlobal.console::info));
-		System.setErr(new LoggingPrintStream("STDERR", DomGlobal.console::error));
+		System.setOut(new LoggingPrintStream("STDOUT", s -> DomGlobal.console.info(s)));
+		System.setErr(new LoggingPrintStream("STDERR", s -> DomGlobal.console.error(s)));
 		GWT.setUncaughtExceptionHandler(e -> {
 			GWT.log("Uncaught exception", e);
 		});

@@ -31,13 +31,10 @@ import net.neoforged.neoforge.event.TickEvent.RenderTickEvent;
 import com.mojang.blaze3d.vertex.VertexFormat;
 
 import com.tom.cpl.tag.AllTagManagers;
-import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.common.Command;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.gui.SettingsGui;
 import com.tom.cpm.shared.util.Log;
 
@@ -46,7 +43,7 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	public void preInit(IEventBus bus) {
 		init0();
-		bus.addListener(KeyBindings::init);
+		bus.addListener(CPMKeyBindings::init);
 		bus.addListener(INSTANCE::registerShaders0);
 		bus.addListener(INSTANCE::registerReloadListeners);
 	}
@@ -94,23 +91,11 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	@SubscribeEvent
 	public void clientTick(ClientTickEvent evt) {
-		if(evt.phase == TickEvent.Phase.START && !minecraft.isPaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		if (evt.phase == TickEvent.Phase.START) {
+			mc.preTick(minecraft.isPaused());
+		} else {
+			mc.postTick(minecraft.isPaused());
 		}
-		if (minecraft.player == null || evt.phase == TickEvent.Phase.START)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.consumeClick()) {
-			Minecraft.getInstance().setScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.consumeClick()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isPaused());
 	}
 
 	@SubscribeEvent

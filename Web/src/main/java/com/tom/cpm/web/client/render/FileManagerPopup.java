@@ -10,6 +10,7 @@ import com.tom.cpl.gui.elements.PopupPanel;
 import com.tom.cpl.math.Box;
 import com.tom.cpm.web.client.FS;
 import com.tom.cpm.web.client.LocalStorageFS;
+import com.tom.cpm.web.client.java.Java;
 import com.tom.cpm.web.client.java.io.FileNotFoundException;
 import com.tom.cpm.web.client.util.JSZip;
 import com.tom.cpm.web.client.util.JSZip.ZipFileProperties;
@@ -24,7 +25,6 @@ import elemental2.dom.CSSProperties.WidthUnionType;
 import elemental2.dom.DataTransferItem;
 import elemental2.dom.Element;
 import elemental2.dom.File;
-import elemental2.dom.FileReader;
 import elemental2.dom.HTMLButtonElement;
 import elemental2.dom.HTMLDivElement;
 import elemental2.dom.HTMLDocument;
@@ -272,22 +272,7 @@ public class FileManagerPopup extends PopupPanel {
 			process = Promise.resolve((Void) null);
 		}
 		final String fp = filePath;
-		return process.then(__ -> {
-			return new Promise<>((res, rej) -> {
-				FileReader reader = new FileReader();
-				reader.readAsDataURL(file);
-				reader.onload = ___ -> {
-					String b64 = reader.result.asString().substring(reader.result.asString().indexOf(',') + 1);
-					FS.setContent(fp, b64);
-					res.onInvoke((Void) null);
-					return null;
-				};
-				reader.onerror = err -> {
-					rej.onInvoke(err);
-					return null;
-				};
-			});
-		});
+		return process.then(__ -> Java.blobToBase64(file)).then(b64 -> FS.setContent(fp, b64));
 	}
 
 	@Override

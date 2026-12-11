@@ -18,6 +18,7 @@ import com.tom.cpl.gui.elements.TextField;
 import com.tom.cpl.gui.elements.TextField.ITextField;
 import com.tom.cpl.item.Stack;
 import com.tom.cpl.math.Box;
+import com.tom.cpl.math.MathHelper;
 import com.tom.cpl.text.IText;
 import com.tom.cpm.shared.gui.panel.Panel3d;
 import com.tom.cpm.shared.gui.panel.ViewportPanelBase3d;
@@ -41,7 +42,6 @@ import elemental2.dom.HTMLInputElement;
 import jsinterop.base.Js;
 
 public class GuiImpl implements IGui, EventHandler {
-	private static float fps;
 	private static final NativeGuiComponents nativeComponents = new NativeGuiComponents();
 	private static final KeyCodes CODES = new JSKeyCodes();
 	private Frame gui;
@@ -50,6 +50,7 @@ public class GuiImpl implements IGui, EventHandler {
 	private Consumer<Runnable> closeListener;
 	private int width, height;
 	private Set<NativeElement> nativeElements = new HashSet<>();
+	private double lastTick = DomGlobal.performance.now();
 
 	static {
 		nativeComponents.register(TextField.class, TxtField::new);
@@ -67,19 +68,20 @@ public class GuiImpl implements IGui, EventHandler {
 
 	@Override
 	public void render(int mouseX, int mouseY) {
-		fps = (RenderSystem.getFPS() * 9 + fps) / 10;
+		float partialTicks = (float) MathHelper.clamp((DomGlobal.performance.now() - lastTick) / 50.0, 0, 1);
+		ViewportPanelBase3d.manager.getAnimationEngine().update(partialTicks);
 		nativeElements.forEach(NativeElement::preRender);
 		try {
 			RenderSystem.enableScissor();
 			stack = new CtxStack(width, height);
-			gui.draw(mouseX, mouseY, 0);
+			gui.draw(mouseX, mouseY, partialTicks);
 		} catch (Throwable e) {
 			onGuiException("Error drawing gui", e, true);
 		} finally {
 			RenderSystem.disableScissor();
 			String s = "CPM Web App (" + WebMC.platform + ")";
 			RenderSystem.text(s, width - textWidth(s) - 4, 2, 0xff000000);
-			s = "FPS: " + Java.fixed(fps, 1);
+			s = "FPS: " + Java.fixed(RenderSystem.getFPS(), 1);
 			RenderSystem.text(s, width - textWidth(s) - 4, 11, 0xff000000);
 			nativeElements.forEach(NativeElement::postRender);
 		}
@@ -558,6 +560,7 @@ public class GuiImpl implements IGui, EventHandler {
 	@Override
 	public void tick() {
 		ViewportPanelBase3d.manager.getAnimationEngine().tick();
+		lastTick = DomGlobal.performance.now();
 		try {
 			gui.tick();
 		} catch (Throwable e) {

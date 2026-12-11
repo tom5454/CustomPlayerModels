@@ -54,6 +54,7 @@ sourceSets {
 				exclude "com/tom/cpm/externals/org/apache/commons/math3/PolynomialFunction.java"
 				exclude "com/tom/cpm/shared/editor/TestIngameManager.java"
 				exclude "com/tom/cpm/shared/editor/project/ProjectFile.java"
+				exclude "com/tom/cpm/shared/editor/project/ProjectReader.java"
 				exclude "com/tom/cpm/shared/loaders/HttpResourceLoader.java"
 				exclude "com/tom/cpm/shared/loaders/PasteResourceLoader.java"
 				exclude "com/tom/cpm/shared/model/render/BoxRender.java"
@@ -192,6 +193,15 @@ task compileProjectViewer(type:JavaExec, dependsOn: 'compileJava') {
    systemProperties = [ "ugwt.useStrongName":"true" ]
    
    args "--build", "${version}", "ProjectViewer"
+}
+
+task compileModView(type:JavaExec, dependsOn: 'compileJava') {
+   main = "com.tom.cpm.web.gwt.MainWrapper"
+   classpath = getFixedClasspath()
+   
+   systemProperties = [ "ugwt.useStrongName":"true" ]
+   
+   args "--build", "${version}", "ModView"
 }
 
 task compileBlockbench(type:JavaExec, dependsOn: 'compileJava') {

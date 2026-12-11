@@ -10,7 +10,7 @@ import com.tom.cpm.shared.editor.anim.AnimatedTex;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.model.TextureSheetType;
 
-public class ModelPartAnimatedTexture implements IModelPart, IResolvedModelPart {
+public class ModelPartAnimatedTexture implements IModelPart.Resolved {
 	private TextureSheetType sheet;
 	private Vec2i uvStart, uvSize;
 	private Vec2i animStart;
@@ -39,11 +39,6 @@ public class ModelPartAnimatedTexture implements IModelPart, IResolvedModelPart 
 		frameTime = tex.frameTime;
 		anX = tex.anX;
 		interpolate = tex.interpolate;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

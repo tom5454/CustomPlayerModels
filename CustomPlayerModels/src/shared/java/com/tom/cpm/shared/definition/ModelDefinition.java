@@ -7,9 +7,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -21,10 +21,10 @@ import com.tom.cpl.math.Vec3f;
 import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpl.tag.IAllTags;
 import com.tom.cpl.text.FormatText;
-import com.tom.cpl.util.Image;
 import com.tom.cpl.util.ItemSlot;
 import com.tom.cpl.util.LocalizedException;
 import com.tom.cpl.util.StringBuilderStream;
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.animation.AnimationRegistry;
 import com.tom.cpm.shared.animation.IModelComponent;
@@ -132,76 +132,89 @@ public class ModelDefinition {
 		}
 	}
 
-	public void resolveAll() throws IOException {
-		if(loader == null)return;
+	private CompletableFuture<Void> resolveParts() {
+		CompletableFuture<Void> cf = CompletableFuture.completedFuture(null);
 		resolved = new ArrayList<>();
 		for (IModelPart part : parts) {
-			resolved.add(part.resolve());
+			cf = cf.thenCompose(__ -> part.resolve()).thenAccept(resolved::add);
 		}
-		textures = new HashMap<>();
-		cubes = new ArrayList<>();
-		rootRenderingCubes = new HashMap<>();
-		Map<Integer, RootModelElement> playerModelParts = new HashMap<>();
-		for(int i = 0;i<PlayerModelParts.VALUES.length;i++) {
-			RootModelElement elem = new RootModelElement(PlayerModelParts.VALUES[i], this);
-			rootRenderingCubes.put(PlayerModelParts.VALUES[i], new PartRoot(elem));
-			playerModelParts.put(i, elem);
-		}
-		resolved.forEach(r -> r.preApply(this));
-		for (RenderedCube rc : cubes) {
-			int id = rc.getCube().parentId;
-			RenderedCube p = playerModelParts.get(id);
-			if(p != null) {
-				p.addChild(rc);
-				rc.setParent(p);
-			}
-			if(rc.getParent() == null) {
-				throw new IOException("Cube without parent");
-			}
-		}
-		int cc = cubes.size();
-		for (RenderedCube rc : cubes) {
-			if (rc.extrude) {
-				cc += BoxRender.getExtrudeSize(rc.getCube().size, rc.getCube().texSize);
-			}
-		}
-		check(ConfigKeys.MAX_CUBE_COUNT, cc, BlockReason.TOO_MANY_CUBES);
+		return cf;
+	}
+
+	private CompletableFuture<TextureStitcher> prepareSkin() {
 		TextureStitcher stitcher = new TextureStitcher(playerObj.isClientPlayer() ? 8192 : ConfigKeys.MAX_TEX_SHEET_SIZE.getValueFor(playerObj));
-		if(textures.containsKey(TextureSheetType.SKIN)) {
+		if (textures.containsKey(TextureSheetType.SKIN)) {
 			stitcher.setBase(textures.get(TextureSheetType.SKIN));
 			skinTexture = textures.get(TextureSheetType.SKIN);
+			return CompletableFuture.completedFuture(stitcher);
 		} else {
-			Image skin;
-			try {
-				skin = playerObj.getTextures().getTexture(TextureType.SKIN).get(5, TimeUnit.SECONDS);
-			} catch (InterruptedException | ExecutionException | TimeoutException e1) {
-				throw new IOException(e1);
+			return playerObj.getTextures().getTexture(TextureType.SKIN).thenApplyAsync(skin -> {
+				if(skin == null)skin = playerObj.getSkinType().getSkinTexture();
+				stitcher.setBase(skin);
+				skinTexture = new TextureProvider(skin, new Vec2i(64, 64));
+				return stitcher;
+			}, ModelDefinitionLoader.THREAD_POOL);
+		}
+	}
+
+	public void resolveAll() {
+		if(loader == null)return;
+		resolveParts().thenCompose(__ -> {
+			textures = new HashMap<>();
+			cubes = new ArrayList<>();
+			rootRenderingCubes = new HashMap<>();
+			Map<Integer, RootModelElement> playerModelParts = new HashMap<>();
+			for(int i = 0;i<PlayerModelParts.VALUES.length;i++) {
+				RootModelElement elem = new RootModelElement(PlayerModelParts.VALUES[i], this);
+				rootRenderingCubes.put(PlayerModelParts.VALUES[i], new PartRoot(elem));
+				playerModelParts.put(i, elem);
 			}
-			if(skin == null)skin = playerObj.getSkinType().getSkinTexture();
-			stitcher.setBase(skin);
-			skinTexture = new TextureProvider(skin, new Vec2i(64, 64));
-		}
-		resolved.forEach(r -> r.stitch(stitcher));
-		TextureProvider tx = stitcher.finish();
-		if(tx != null) {
-			textures.put(TextureSheetType.SKIN, tx);
-			skinTexture = tx;
-		}
-		stitchedTexture = stitcher.hasStitches();
-		if(stitchedTexture) {
-			for (PlayerModelParts part : PlayerModelParts.VALUES) {
-				if(part == PlayerModelParts.CUSTOM_PART)continue;
-				convertPart(playerModelParts.get(part.ordinal()));
+			resolved.forEach(r -> r.preApply(this));
+			for (RenderedCube rc : cubes) {
+				int id = rc.getCube().parentId;
+				RenderedCube p = playerModelParts.get(id);
+				if(p != null) {
+					p.addChild(rc);
+					rc.setParent(p);
+				}
+				if(rc.getParent() == null) {
+					return Util.exceptionally(new IOException("Cube without parent"));
+				}
 			}
-		}
-		cubeMap = new HashMap<>();
-		cubes.addAll(playerModelParts.values());
-		cubes.forEach(c -> cubeMap.put(c.getId(), c));
-		resolved.forEach(r -> r.apply(this));
-		animations.finishLoading();
-		resetAnimationPos();
-		resolveState = ModelLoadingState.LOADED;
-		Log.debug(this);
+			int cc = cubes.size();
+			for (RenderedCube rc : cubes) {
+				if (rc.extrude) {
+					cc += BoxRender.getExtrudeSize(rc.getCube().size, rc.getCube().texSize);
+				}
+			}
+			check(ConfigKeys.MAX_CUBE_COUNT, cc, BlockReason.TOO_MANY_CUBES);
+			return prepareSkin().thenAccept(stitcher -> {
+				resolved.forEach(r -> r.stitch(stitcher));
+				TextureProvider tx = stitcher.finish();
+				if(tx != null) {
+					textures.put(TextureSheetType.SKIN, tx);
+					skinTexture = tx;
+				}
+				stitchedTexture = stitcher.hasStitches();
+				if (stitchedTexture) {
+					for (PlayerModelParts part : PlayerModelParts.VALUES) {
+						if(part == PlayerModelParts.CUSTOM_PART)continue;
+						convertPart(playerModelParts.get(part.ordinal()));
+					}
+				}
+				cubeMap = new HashMap<>();
+				cubes.addAll(playerModelParts.values());
+				cubes.forEach(c -> cubeMap.put(c.getId(), c));
+				resolved.forEach(r -> r.apply(this));
+				animations.finishLoading();
+				resetAnimationPos();
+				resolveState = ModelLoadingState.LOADED;
+				Log.debug(this);
+			});
+		}).exceptionally(ex -> {
+			setError(ex);
+			return null;
+		});
 	}
 
 	protected void convertPart(RootModelElement p) {
@@ -422,7 +435,7 @@ public class ModelDefinition {
 
 	public void setError(Throwable ex) {
 		cleanup();
-		if(ex instanceof ExecutionException || ex instanceof UncheckedExecutionException)
+		if(ex instanceof ExecutionException || ex instanceof UncheckedExecutionException || ex instanceof CompletionException)
 			ex = ex.getCause();
 		if(ex instanceof SafetyException)
 			resolveState = ModelLoadingState.SAFETY_BLOCKED;

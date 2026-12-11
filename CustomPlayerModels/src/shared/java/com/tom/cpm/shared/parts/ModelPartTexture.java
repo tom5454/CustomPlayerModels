@@ -8,7 +8,7 @@ import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.model.TextureSheetType;
 import com.tom.cpm.shared.skin.TextureProvider;
 
-public class ModelPartTexture implements IModelPart, IResolvedModelPart {
+public class ModelPartTexture implements IModelPart.Resolved {
 	private TextureProvider image;
 	private TextureSheetType texType;
 
@@ -20,11 +20,6 @@ public class ModelPartTexture implements IModelPart, IResolvedModelPart {
 	public ModelPartTexture(Editor editor, TextureSheetType tex) {
 		texType = tex;
 		this.image = editor.textures.get(tex).provider;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

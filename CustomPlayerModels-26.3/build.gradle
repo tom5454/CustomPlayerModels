@@ -158,9 +158,12 @@ dependencies {
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
-    compileOnly files("stubs/iris.jar")
+    //compileOnly files("stubs/iris.jar")
     compileOnly files("stubs/fpm.jar")
     
+    compileOnly('maven.modrinth:sodium:mc26.3-0.9.3-beta.1-neoforge')
+    compileOnly('maven.modrinth:iris:1.11.7+26.3-neoforge')
+
     if (useLib) {
     	compileOnly 'com.github.Virtuoel:Pehkui:3.8.3-1.21-neoforge'
     	compileOnly "maven.modrinth:vivecraft:26.2-1.3.14-neoforge"

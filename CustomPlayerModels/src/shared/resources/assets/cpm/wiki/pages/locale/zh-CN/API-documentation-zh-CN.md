@@ -227,6 +227,10 @@ public class CPMCompat implements ICPMPlugin {
 <a name="forge-125"/>
 
 ### Forge 1.2.5
+> [!NOTE]
+> 本章可能已过时。
+> 查看本页的英文版本：[跳转](https://github.com/tom5454/CustomPlayerModels/wiki/API-documentation#forge-125)
+
 插件加载器未实现。
 
 

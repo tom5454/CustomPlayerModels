@@ -1572,5 +1572,8 @@
   "label.cpm.pose.spear_right": "Spear Right",
   "cpmmodels-label.userNotLoggedIn": "User not logged in",
   "cpmmodels-tooltip.project.idCopied": "Project id copied to clipboard",
-  "bb-label.error.initFailed": "Unexpected error while loading the CPM Plugin"
+  "bb-label.error.initFailed": "Unexpected error while loading the CPM Plugin",
+  "web-label.modview.layer": "Value Pose",
+  "web-label.modview.texture": "Texture Sheet",
+  "fbxtool-button.exportFBX": "Export FBX"
 }

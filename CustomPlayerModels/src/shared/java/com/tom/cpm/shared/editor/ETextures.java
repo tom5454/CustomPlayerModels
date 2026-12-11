@@ -241,6 +241,8 @@ public class ETextures implements TreeElement {
 				updateValueOp(this, this.getImage(), this.copyDefaultImg(), ETextures::setImage).
 				updateValueOp(this, this.isEdited(), false, ETextures::setEdited, e.setSkinEdited).
 				updateValueOp(this, this.isChangedLocally(), false, ETextures::setChangedLocally).
+				updateValueOp(this, this.file, null, (a, b) -> a.file = b).
+				onAction(e::restitchTextures).
 				execute();
 			}, null, e.ui.i18nFormat("button.cpm.resetTexture"));
 		} else {

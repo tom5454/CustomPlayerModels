@@ -24,13 +24,17 @@ public abstract class BrigadierCommandHandler<S> extends BrigadierCommandHandler
 		else registerCommon();
 	}
 
-	protected abstract boolean hasOPPermission(S source);
-
 	@Override
 	public void register(LiteralCommandBuilder builder, boolean isOp) {
 		LiteralArgumentBuilder<S> cmd = literal(builder.getName());
-		if(isOp)cmd.requires(this::hasOPPermission);
+		applyPermissionChecks(builder, cmd, isOp);
 		build(cmd, builder, Collections.emptyList(), cmd.getLiteral().toLowerCase(Locale.ROOT));
 		dispatcher.register(cmd);
+	}
+
+	protected abstract boolean hasOPPermission(S source);
+
+	protected void applyPermissionChecks(LiteralCommandBuilder builder, LiteralArgumentBuilder<S> cmd, boolean isOp) {
+		if (isOp)cmd.requires(this::hasOPPermission);
 	}
 }

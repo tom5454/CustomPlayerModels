@@ -15,11 +15,10 @@ import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.editor.Editor;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.parts.IModelPart;
-import com.tom.cpm.shared.parts.IResolvedModelPart;
 import com.tom.cpm.shared.parts.ModelPartType;
 import com.tom.cpm.shared.parts.anim.menu.AbstractGestureButtonData;
 
-public class ModelPartAnimationNew implements IModelPart, IResolvedModelPart {
+public class ModelPartAnimationNew implements IModelPart.Resolved {
 	private AnimLoaderState state;
 
 	public ModelPartAnimationNew(IOHelper din, ModelDefinition def) throws IOException {
@@ -31,11 +30,6 @@ public class ModelPartAnimationNew implements IModelPart, IResolvedModelPart {
 	public ModelPartAnimationNew(Editor e) {
 		state = new AnimLoaderState(e.definition);
 		state.loadFromEditor(e);
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

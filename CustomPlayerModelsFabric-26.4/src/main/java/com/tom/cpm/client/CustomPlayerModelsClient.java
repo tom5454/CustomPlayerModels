@@ -25,9 +25,7 @@ import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.common.ByteArrayPayload;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.io.FastByteArrayInputStream;
 import com.tom.cpm.shared.network.NetH;
 
@@ -41,29 +39,15 @@ public class CustomPlayerModelsClient extends ClientBase implements ClientModIni
 		init0();
 		mc.setTags(new AllTagManagers(ResourceLoader.get(PackType.CLIENT_RESOURCES), CPMTagLoaderFabric::new));
 		ClientTickEvents.START_CLIENT_TICK.register(cl -> {
-			if(!cl.isPaused())
-				mc.getPlayerRenderManager().getAnimationEngine().tick();
+			mc.preTick(cl.isPaused());
 		});
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player == null)
-				return;
-
-			if(KeyBindings.gestureMenuBinding.consumeClick()) {
-				client.setScreenAndShow(new GuiImpl(GestureGui::new, null));
-			}
-
-			if(KeyBindings.renderToggleBinding.consumeClick()) {
-				Player.setEnableRendering(!Player.isEnableRendering());
-			}
-
-			mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-			CustomPlayerModels.api.clientApi().tickListeners(client.isPaused());
+			mc.postTick(client.isPaused());
 		});
 		ScreenEvents.AFTER_INIT.register((_, screen, _, _) -> {
-			ScreenEvents.beforeExtract(screen).register((_, _, _, _, _) -> PlayerProfile.inGui = true);
-			ScreenEvents.afterExtract(screen).register((_, _, _, _, _) -> PlayerProfile.inGui = false);
+			ScreenEvents.beforeExtract(screen).register((_, _) -> PlayerProfile.inGui = true);
+			ScreenEvents.afterExtract(screen).register((_, _) -> PlayerProfile.inGui = false);
 			if((screen instanceof TitleScreen && ModConfig.getCommonConfig().getSetBoolean(ConfigKeys.TITLE_SCREEN_BUTTON, true)) ||
 					screen instanceof SkinCustomizationScreen) {
 				Screens.getWidgets(screen).add(

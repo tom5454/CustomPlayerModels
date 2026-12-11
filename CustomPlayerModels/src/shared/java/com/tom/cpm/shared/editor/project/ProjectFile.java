@@ -18,7 +18,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-public class ProjectFile implements IProject {
+public class ProjectFile {
 	private Entry root;
 
 	public ProjectFile() {
@@ -37,7 +37,6 @@ public class ProjectFile implements IProject {
 		return true;
 	}
 
-	@Override
 	public byte[] getEntry(String path) {
 		Entry e = root;
 		for(String nm : path.split("/")) {
@@ -47,7 +46,6 @@ public class ProjectFile implements IProject {
 		return e.data;
 	}
 
-	@Override
 	public List<String> listEntires(String path) {
 		Entry e = root;
 		if(!path.isEmpty()) {

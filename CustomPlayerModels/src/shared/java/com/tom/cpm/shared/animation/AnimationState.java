@@ -22,13 +22,13 @@ public class AnimationState {
 	public long jumping;
 	public boolean hasSkullOnHead;
 	public boolean wearingHelm, wearingBody, wearingLegs, wearingBoots, wearingElytra;
-	public boolean sleeping, dying, riding, elytraFlying, swimming, retroSwimming, sprinting, sneaking, takingDmg, tridentSpin, crawling;
+	public boolean sleeping, dying, riding, elytraFlying, swimming, retroSwimming, sprinting, sneaking, tridentSpin, crawling;
 	public float moveAmountX, moveAmountY, moveAmountZ, attackTime, swimAmount, bowPullback, crossbowPullback, yaw, bodyYaw, pitch, speakLevel;
 	public int hurtTime, skyLight, blockLight;
 	public Hand mainHand = Hand.RIGHT, activeHand = Hand.RIGHT, swingingHand = Hand.RIGHT;
 	public ArmPose leftArm = ArmPose.EMPTY, rightArm = ArmPose.EMPTY;
 	public HandAnimation usingAnimation = HandAnimation.NONE;
-	public boolean parrotLeft, parrotRight, isFreezing, isBurning, isOnLadder, isClimbing, inGui, firstPersonMod, voiceMuted, invisible;
+	public boolean parrotLeft, parrotRight, isFreezing, isBurning, isOnLadder, inGui, firstPersonMod, voiceMuted, invisible;
 	public byte[] gestureData;
 	public byte[] prevGestureData;
 	public long lastGestureReceiveTime;
@@ -56,6 +56,9 @@ public class AnimationState {
 		sneaking = false;
 		crawling = false;
 		tridentSpin = false;
+		isFreezing = false;
+		isBurning = false;
+		isOnLadder = false;
 		usingAnimation = HandAnimation.NONE;
 		encodedState = 0;
 		moveAmountX = 0;
@@ -68,6 +71,8 @@ public class AnimationState {
 		pitch = 0;
 		hurtTime = 0;
 		speakLevel = 0;
+		skyLight = 0;
+		blockLight = 0;
 		voiceMuted = false;
 		invisible = false;
 		vehicle = null;

@@ -60,7 +60,6 @@ import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.RenderManager;
 import com.tom.cpm.shared.model.TextureSheetType;
 import com.tom.cpm.shared.network.NetHandler;
@@ -83,7 +82,7 @@ public class ClientProxy extends CommonProxy {
 		minecraft = Minecraft.getMinecraft();
 		mc = new MinecraftObject(minecraft);
 		MinecraftForge.EVENT_BUS.register(this);
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		manager = new RenderManager<>(mc.getPlayerRenderManager(), mc.getDefinitionLoader(), PlayerProfile::getPlayerProfile);
 		manager.setGPGetters(GameProfile::getProperties, Property::getValue);
 		netHandler = new NetHandler<>(ResourceLocation::new);
@@ -190,24 +189,11 @@ public class ClientProxy extends CommonProxy {
 
 	@SubscribeEvent
 	public void clientTick(ClientTickEvent evt) {
-		if(evt.phase == Phase.START && !minecraft.isGamePaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		if (evt.phase == Phase.START) {
+			mc.preTick(minecraft.isGamePaused());
+		} else {
+			mc.postTick(minecraft.isGamePaused());
 		}
-
-		if (minecraft.player == null || evt.phase == Phase.START)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.isPressed()) {
-			minecraft.displayGuiScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.isPressed()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isGamePaused());
 	}
 
 	@SubscribeEvent

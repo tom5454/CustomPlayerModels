@@ -22,7 +22,9 @@ public class ConstantTimeBool implements AnimationFrameData {
 	public static void parse(IOHelper block, AnimLoaderState state) throws IOException {
 		SerializedAnimation cA = state.getAnim();
 		int frames = block.readVarInt();
+		if (frames > Short.MAX_VALUE)throw new IOException("Too many frames");
 		int compCount = block.readVarInt();
+		if (compCount > Short.MAX_VALUE)throw new IOException("Too many components");
 		for (int i = 0; i < compCount; i++) {
 			int channelID = block.readVarInt();
 			AnimatorChannel ch = cA.animatorChannels.get(channelID);

@@ -7,4 +7,5 @@ public interface IKeybind {
 	String getBoundKey();
 	String getName();
 	boolean isPressed();
+	boolean consumeClick();
 }

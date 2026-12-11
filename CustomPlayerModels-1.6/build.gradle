@@ -113,24 +113,10 @@ processResources
     
     duplicatesStrategy = "include"
 }
-//https://archive.org/details/minecraftcoderpack
-//https://ia801701.us.archive.org/view_archive.php?archive=/29/items/minecraftcoderpack/minecraftcoderpack.zip
-/*task downloadSRG(type: Copy) {
-    def zipUrl = 'https://archive.org/download/minecraftcoderpack/minecraftcoderpack.zip/minecraftcoderpack%2F1.6.4%2Fmcp811.zip'
-    def destinationDir = file("${buildDir}/extractedFiles")
-    destinationDir.mkdirs()
-
-    from(zipTree(zipUrl))
-    into(destinationDir)
-    include '** /*.srg'
-    include '** /*.csv'
-
-    println "Downloaded and extracted .srg files to: ${destinationDir}"
-}*/
 
 task remapAT {
 	println "Loading remap data"
-	def srgFilesDir = "${buildDir}/extractedFiles"
+	def srgFilesDir = "mappings"
     def mappingFD = [:]
     def mappingCL = [:]
     def mappingMD = [:]

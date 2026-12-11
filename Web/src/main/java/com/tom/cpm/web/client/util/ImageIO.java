@@ -15,7 +15,7 @@ import com.google.common.cache.CacheBuilder;
 import com.tom.cpl.math.Vec2i;
 import com.tom.cpl.util.Image;
 import com.tom.cpl.util.ImageIO.IImageIO;
-import com.tom.cpm.shared.editor.project.ProjectFile.BAIS;
+import com.tom.cpm.shared.editor.project.ProjectReader.BAIS;
 import com.tom.cpm.web.client.java.Java;
 import com.tom.cpm.web.client.java.Java.ResourceInputStream;
 import com.tom.cpm.web.client.render.RenderSystem;
@@ -144,6 +144,7 @@ public class ImageIO implements IImageIO {
 		try {
 			ImageInfo imi = new ImageInfo(img.getWidth(), img.getHeight(), 8, true);
 			PngWriter pngw = new PngWriter(os, imi);
+			pngw.setShouldCloseStream(false);
 			for(int y = 0;y<img.getHeight();y++) {
 				int[] d = new int[img.getWidth() * 4];
 				for(int x = 0;x<img.getWidth();x++) {

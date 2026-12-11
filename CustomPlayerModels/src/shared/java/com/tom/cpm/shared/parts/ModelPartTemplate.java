@@ -2,7 +2,9 @@ package com.tom.cpm.shared.parts;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.concurrent.CompletableFuture;
 
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.config.ResourceLoader.ResourceEncoding;
 import com.tom.cpm.shared.definition.Link;
 import com.tom.cpm.shared.definition.ModelDefinition;
@@ -27,11 +29,15 @@ public class ModelPartTemplate implements IModelPart {
 	}
 
 	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		try (InputStreamReader rd = new InputStreamReader(def.getLoader().load(link, ResourceEncoding.NO_ENCODING, def))) {
-			Template template = new Template(link, rd, null, args, def);
-			return new ModelPartResolvedTemplate(template);
-		}
+	public CompletableFuture<IResolvedModelPart> resolve() {
+		return def.getLoader().load(link, ResourceEncoding.NO_ENCODING, def).thenCompose(link -> {
+			try (InputStreamReader rd = new InputStreamReader(link.getData())) {
+				Template template = new Template(this.link, rd, null, args, def);
+				return CompletableFuture.completedFuture(new ModelPartResolvedTemplate(template));
+			} catch (IOException e) {
+				return Util.exceptionally(e);
+			}
+		});
 	}
 
 	public class ModelPartResolvedTemplate implements IResolvedModelPart {

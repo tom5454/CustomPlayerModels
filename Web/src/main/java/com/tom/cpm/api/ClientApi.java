@@ -114,4 +114,7 @@ public class ClientApi implements IClientAPI {
 	@Override
 	public void registerClientGameTick(TickEventHandler onTick) {
 	}
+
+	public void tickListeners(boolean paused) {
+	}
 }

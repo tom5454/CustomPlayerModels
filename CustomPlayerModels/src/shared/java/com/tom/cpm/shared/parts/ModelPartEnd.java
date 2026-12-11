@@ -1,6 +1,7 @@
 package com.tom.cpm.shared.parts;
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.io.IOHelper;
@@ -13,7 +14,7 @@ public class ModelPartEnd implements IModelPart {
 	private ModelPartEnd() {}
 
 	@Override
-	public IResolvedModelPart resolve() throws IOException {
+	public CompletableFuture<IResolvedModelPart> resolve() {
 		return null;
 	}
 

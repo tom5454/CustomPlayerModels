@@ -9,36 +9,36 @@ import com.tom.cpm.shared.model.RenderedCube;
 import com.tom.cpm.shared.model.RootModelElement;
 
 @Deprecated
-public class ModelPartDupRoot implements IModelPart, IResolvedModelPart {
+public class ModelPartDupRoot implements IModelPart.Resolved {
 	private int id;
 	private PlayerModelParts type;
 
+	@Deprecated
 	public ModelPartDupRoot(IOHelper din, ModelDefinition def) throws IOException {
 		id = din.readVarInt();
 		type = din.readEnum(PlayerModelParts.VALUES);
 	}
 
+	@Deprecated
 	public ModelPartDupRoot(int id, PlayerModelParts type) {
 		this.id = id;
 		this.type = type;
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		dout.writeVarInt(id);
 		dout.writeEnum(type);
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.DUP_ROOT;
 	}
 
+	@Deprecated
 	@Override
 	public void apply(ModelDefinition def) {
 		RootModelElement elem = def.getModelElementFor(PlayerModelParts.CUSTOM_PART).get();
@@ -58,6 +58,7 @@ public class ModelPartDupRoot implements IModelPart, IResolvedModelPart {
 		}
 	}
 
+	@Deprecated
 	@Override
 	public String toString() {
 		return "DupRoot: " + type + " " + id;

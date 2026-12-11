@@ -9,32 +9,32 @@ import com.tom.cpm.shared.model.TextureSheetType;
 import com.tom.cpm.shared.skin.TextureProvider;
 
 @Deprecated
-public class ModelPartSkin implements IModelPart, IResolvedModelPart {
+public class ModelPartSkin implements IModelPart.Resolved {
 	private TextureProvider image;
 
+	@Deprecated
 	public ModelPartSkin(IOHelper in, ModelDefinition def) throws IOException {
 		image = new TextureProvider(in, def);
 	}
 
+	@Deprecated
 	public ModelPartSkin(Editor editor) {
 		this.image = editor.textures.get(TextureSheetType.SKIN).provider;
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void preApply(ModelDefinition def) {
 		def.setTexture(TextureSheetType.SKIN, image);
 	}
 
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		image.write(dout);
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.SKIN;

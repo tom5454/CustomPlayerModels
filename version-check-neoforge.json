@@ -1,24 +1,25 @@
 {
   "promos": {
-    "1.20.2-latest": "0.6.27a",
-    "1.20.4-latest": "0.6.27a",
-    "1.20.6-latest": "0.6.27a",
-    "1.21-latest": "0.6.27a",
-    "1.21.1-latest": "0.6.27a",
-    "1.21.2-latest": "0.6.27a",
-    "1.21.3-latest": "0.6.27a",
-    "1.21.4-latest": "0.6.27a",
-    "1.21.5-latest": "0.6.27a",
+    "1.20.2-latest": "0.6.28a",
+    "1.20.4-latest": "0.6.28a",
+    "1.20.6-latest": "0.6.28a",
+    "1.21-latest": "0.6.28a",
+    "1.21.1-latest": "0.6.28a",
+    "1.21.2-latest": "0.6.28a",
+    "1.21.3-latest": "0.6.28a",
+    "1.21.4-latest": "0.6.28a",
+    "1.21.5-latest": "0.6.28a",
     "1.21.6-latest": "0.6.22c",
     "1.21.7-latest": "0.6.27a",
-    "1.21.8-latest": "0.6.27a",
-    "1.21.10-latest": "0.6.27a",
-    "1.21.11-latest": "0.6.27a",
-    "26.1-latest": "0.6.27b",
-    "26.1.1-latest": "0.6.27b",
-    "26.2-latest": "0.6.27c",
-    "26.1.2-latest": "0.6.27b",
-    "26.3-latest": "0.6.27c"
+    "1.21.8-latest": "0.6.28a",
+    "1.21.10-latest": "0.6.28a",
+    "1.21.11-latest": "0.6.28a",
+    "26.1-latest": "0.6.28a",
+    "26.1.1-latest": "0.6.28a",
+    "26.2-latest": "0.6.28a",
+    "26.1.2-latest": "0.6.28a",
+    "26.3-latest": "0.6.28a",
+    "26.4-latest": "0.6.28a"
   },
   "1.20.2": {
     "0.0.0": "1.20.1-forge",
@@ -42,7 +43,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.20.4": {
     "0.0.0": "1.20.2-neoforge",
@@ -68,7 +70,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.20.6": {
     "0.0.0": "1.20.4-neoforge",
@@ -86,7 +89,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21": {
     "0.0.0": "1.20.6-neoforge",
@@ -103,7 +107,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.1": {
     "0.0.0": "1.21-neoforge",
@@ -117,7 +122,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.2": {
     "0.0.0": "1.21.1-neoforge",
@@ -133,7 +139,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.3": {
     "0.0.0": "1.21.2-neoforge",
@@ -149,7 +156,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.4": {
     "0.0.0": "1.21.3-neoforge",
@@ -162,7 +170,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.5": {
     "0.0.0": "1.21.4-neoforge",
@@ -173,7 +182,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.6": {
     "0.0.0": "1.21.5-neoforge",
@@ -196,7 +206,8 @@
     "0.6.24a": "Added layer animations count to Check Safety level\nAdded: render scale in animation works with multi-select\n\nFixed error with scaling on Paper (Closes #640)\nFixed plugin not working on Paper 1.21.7+ (#809)\nFixed crash with 1.6 and older minecraft versions\nFixed rare crash on 1.21.3 and newer\nFixed vanilla parts not showing their UV box in the editor\nFixed multi-select set color not working with recolored cubes",
     "0.6.25a": "1.21.10 port\nSkin models work on Mannequins\n\nUpdated Chinese translations (#834)\nFixed color sliders not working on (1.21.8+)\nFixed login issue on NeoForge (Closes #854)\nFixed invalid editor gui scale crashing the editor (Closes #839)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.10": {
     "0.0.0": "1.21.8-neoforge",
@@ -204,7 +215,8 @@
     "0.6.25b": "Fixed colored cubes on 1.21.10 (Closes #884)\nFixed ModMenu error on 1.21.10 (Closes #882)\nFixed ViveCraft support on 1.21.10",
     "0.6.25c": "26.1 port\n\nImplement Render API on 1.21.10 (Closes #943)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "1.21.11": {
     "0.0.0": "1.21.10-neoforge",
@@ -212,38 +224,47 @@
     "0.6.25b": "Fix mixin crash with ViveCraft 1.21.11 (Closes #914)\nUpdated to new BTA fabric, fixes crash\nFixed keybinds not working on BTA (Closes #819)",
     "0.6.25c": "26.1 port\n\nImplement Render API on 1.21.10 (Closes #943)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
-    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)"
+    "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.1": {
     "0.0.0": "1.21.11-neoforge",
     "0.6.25a": "26.1 port\n\nImplement Render API on 1.21.10 (Closes #943)",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
     "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
-    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)"
+    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.1.1": {
     "0.0.0": "26.1-neoforge",
     "0.6.26a": "Added new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
     "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
-    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)"
+    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.2": {
     "0.0.0": "26.1.2-neoforge",
     "0.6.26a": "26.2 Port\nAdded new animations for holding a spear (Closes #905)\nUpdated Simplified Chinese Translations (#887, #930, #975)\nNew CPM plugin registration on Forge and NeoForge\nNew paper plugin with Folia support (Closes #842)\n26.2 snapshot 8 port\n\nFixed crash with Real Camera 0.7.0 (Closes #881)\nRe-added Real Camera compat on 1.21.8 and 26.1\nRe-added Vivecraft support on 1.21.11+\nFixed duplicated chat messages on babric b1.7.3 servers (Closes #969)\nFixed gesture gui crashing on babric b1.7.3 when playing on a server (Closes #968)\nFixed texture editor not working on 1.21.8+ (Closes #917)\nFixed editor issue with ImmediatelyFast (Closes #821)\nFixed incorrect resource reloader usage (Closes #970)\nFixed animations breaking in the Inventory Screen (Closes #965)",
     "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
     "0.6.27b": "Fixed crash on NeoForge 26.2.0.10-beta+\n26.3 Snapshot 5 port",
-    "0.6.27c": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)"
+    "0.6.27c": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.1.2": {
     "0.0.0": "26.1.1-neoforge",
     "0.6.27a": "Forge 26.2 port\n26.3 Snapshot 2 port\nAdded alphabetical sorting to file choosers\n\nFixed standing on ladder animations (Closes #985)\nFixed crash with new versions of ViveCraft (Closes #992)",
-    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)"
+    "0.6.27b": "26.3 Pre-Release 1 port\r\n\r\nFix issues with Iris Shaders on 26.1+ (Closes #1010)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.3": {
     "0.0.0": "26.2-neoforge",
     "0.6.27a": "26.3 port",
     "0.6.27b": "Fixed crash with enchanted armor (Closes #1025)\r\nFixed crash with Improved Transparency enabled (Closes #1022)",
-    "0.6.27c": "Fixed editor startup crash on NeoForge 26.3.0.53-beta+\r\nMinecraft Forge 26.3 port\r\n26.4 Snapshot 4 port\r\nFixed overflow copy not working on 26.3+ (Closes #1030)"
+    "0.6.27c": "Fixed editor startup crash on NeoForge 26.3.0.53-beta+\r\nMinecraft Forge 26.3 port\r\n26.4 Snapshot 4 port\r\nFixed overflow copy not working on 26.3+ (Closes #1030)",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
+  },
+  "26.4": {
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/custom-player-models"
 }

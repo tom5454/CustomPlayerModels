@@ -10,27 +10,27 @@ import com.tom.cpm.shared.model.RenderedCube;
 import com.tom.cpm.shared.model.RootModelElement;
 
 @Deprecated
-public class ModelPartPlayerPos implements IModelPart, IResolvedModelPart {
+public class ModelPartPlayerPos implements IModelPart.Resolved {
+	@Deprecated
 	public int id;
+	@Deprecated
 	public Vec3f pos, rot;
 
+	@Deprecated
 	public ModelPartPlayerPos(IOHelper in, ModelDefinition def) throws IOException {
 		id = in.readVarInt();
 		pos = in.readVec6b();
 		rot = in.readAngle();
 	}
 
+	@Deprecated
 	public ModelPartPlayerPos(int id, Vec3f pos, Vec3f rot) {
 		this.id = id;
 		this.pos = pos;
 		this.rot = rot;
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		dout.writeVarInt(id);
@@ -38,6 +38,7 @@ public class ModelPartPlayerPos implements IModelPart, IResolvedModelPart {
 		dout.writeAngle(rot);
 	}
 
+	@Deprecated
 	@Override
 	public void apply(ModelDefinition def) {
 		RenderedCube e = def.getElementById(id);
@@ -48,11 +49,13 @@ public class ModelPartPlayerPos implements IModelPart, IResolvedModelPart {
 		}
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.PLAYER_PARTPOS;
 	}
 
+	@Deprecated
 	@Override
 	public String toString() {
 		return "Root Pos: " + id;

@@ -35,7 +35,6 @@ import com.tom.cpm.retro.NetHandlerExt;
 import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.definition.ModelDefinition;
 import com.tom.cpm.shared.definition.ModelDefinitionLoader;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.model.RenderManager;
 import com.tom.cpm.shared.model.TextureSheetType;
 
@@ -72,7 +71,7 @@ public class CustomPlayerModelsClient implements ClientModInitializer, SidedHand
 	}
 
 	public void postInit() {
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		RetroGL.init();
 		//new Command(c -> CommandHelper.createClientCommand(__ -> c), true);
 	}
@@ -98,32 +97,14 @@ public class CustomPlayerModelsClient implements ClientModInitializer, SidedHand
 	}
 
 	public void clientTickStart() {
-		if(!minecraft.isGamePaused) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
-
-			if(minecraft.thePlayer != null && minecraft.thePlayer.onGround && Keyboard.isKeyDown(minecraft.gameSettings.keyJump.getKeyCode())) {
-				manager.jump(minecraft.thePlayer);
-			}
+		mc.preTick(minecraft.isGamePaused);
+		if (minecraft.thePlayer != null && minecraft.isGamePaused && minecraft.thePlayer.onGround && Keyboard.isKeyDown(minecraft.gameSettings.keyJump.getKeyCode())) {
+			manager.jump(minecraft.thePlayer);
 		}
 	}
 
 	public void clientTickEnd() {
-		if (minecraft.thePlayer == null)
-			return;
-
-		if (minecraft.currentScreen == null) {
-			if(KeyBindings.gestureMenuBinding.isPressed()) {
-				minecraft.displayScreen(new GuiImpl(GestureGui::new, null));
-			}
-
-			if(KeyBindings.renderToggleBinding.isPressed()) {
-				Player.setEnableRendering(!Player.isEnableRendering());
-			}
-
-			mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-		}
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isGamePaused);
+		mc.postTick(minecraft.isGamePaused);
 	}
 
 	public void onRenderName(MobRenderer renderer, net.minecraft.core.entity.player.Player entity, double xIn, double yIn, double zIn) {

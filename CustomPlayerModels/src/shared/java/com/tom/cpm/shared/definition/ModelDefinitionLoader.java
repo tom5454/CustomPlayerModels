@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
@@ -32,6 +33,7 @@ import com.google.common.util.concurrent.UncheckedExecutionException;
 import com.tom.cpl.text.FormatText;
 import com.tom.cpl.util.Image;
 import com.tom.cpl.util.LocalizedIOException;
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.MinecraftObjectHolder;
 import com.tom.cpm.shared.config.ConfigKeys;
@@ -107,7 +109,7 @@ public class ModelDefinitionLoader<GP> {
 	}
 
 	private static final Map<String, ResourceLoader> LOADERS = new HashMap<>();
-	private final Cache<Link, ResolvedLink> linkCache = CacheBuilder.newBuilder().expireAfterAccess(5L, TimeUnit.MINUTES).build();
+	private final Cache<Link, CompletableFuture<ResolvedLink>> linkCache = CacheBuilder.newBuilder().expireAfterAccess(5L, TimeUnit.MINUTES).build();
 	private final Cache<Link, ResolvedLink> localCache = CacheBuilder.newBuilder().expireAfterAccess(5L, TimeUnit.MINUTES).build();
 	private ConcurrentHashMap<Key, byte[]> serverModels = new ConcurrentHashMap<>();
 	static {
@@ -204,28 +206,32 @@ public class ModelDefinitionLoader<GP> {
 		return def;
 	}
 
-	public InputStream load(Link link, ResourceEncoding enc, ModelDefinition def) throws IOException {
+	public CompletableFuture<ResolvedLink> load(Link link, ResourceEncoding enc, ModelDefinition def) {
 		try {
-			ResolvedLink rl = linkCache.get(link, () -> load0(link, enc, def));
-			return rl.getData();
+			return linkCache.get(link, () -> load0(link, enc, def));
 		} catch (ExecutionException e) {
-			if(e.getCause() instanceof SafetyException)throw (SafetyException) e.getCause();
-			throw new IOException(e);
+			return Util.exceptionally(new IOException(e));
 		}
 	}
 
-	private ResolvedLink load0(Link link, ResourceEncoding enc, ModelDefinition def) throws SafetyException {
-		try {
-			ResourceLoader rl = LOADERS.get(link.loader);
-			if(rl == null)throw new IOException("Couldn't find loader");
-			return new ResolvedLink(rl.loadResource(link, enc, def));
-		} catch (SafetyException e) {
-			throw e;
-		} catch (IOException e) {
-			ResolvedLink rl = localCache.getIfPresent(link);
-			if(rl != null)return rl;
-			else return new ResolvedLink(e);
-		}
+	private CompletableFuture<ResolvedLink> load0(Link link, ResourceEncoding enc, ModelDefinition def) throws SafetyException {
+		ResourceLoader rl = LOADERS.get(link.loader);
+		CompletableFuture<ResolvedLink> rLink;
+		if (rl == null)rLink = Util.exceptionally(new IOException("Couldn't find loader"));
+		else rLink = rl.loadResource(link, enc, def).thenApply(ResolvedLink::new);
+		return rLink.exceptionally(e -> {
+			if (e instanceof CompletionException)
+				e = e.getCause();
+			if (e instanceof SafetyException) {
+				throw (SafetyException) e;
+			}
+			if (e instanceof IOException) {
+				ResolvedLink cached = localCache.getIfPresent(link);
+				if(cached != null)return cached;
+				else return new ResolvedLink((IOException) e);
+			}
+			return new ResolvedLink(new IOException(e));
+		});
 	}
 
 	public Image getTemplate() {

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 import com.tom.cpl.config.ConfigEntry.ConfigEntryList;
 import com.tom.cpl.gui.Frame;
@@ -16,13 +17,13 @@ import com.tom.cpl.gui.elements.Checkbox;
 import com.tom.cpl.gui.elements.ConfirmPopup;
 import com.tom.cpl.gui.elements.FileChooserPopup;
 import com.tom.cpl.gui.elements.FileChooserPopup.FileFilter;
+import com.tom.cpl.gui.elements.FuturePopup;
 import com.tom.cpl.gui.elements.GuiElement;
 import com.tom.cpl.gui.elements.InputPopup;
 import com.tom.cpl.gui.elements.Label;
 import com.tom.cpl.gui.elements.MessagePopup;
 import com.tom.cpl.gui.elements.Panel;
 import com.tom.cpl.gui.elements.PopupMenu;
-import com.tom.cpl.gui.elements.ProcessPopup;
 import com.tom.cpl.gui.elements.ScrollPanel;
 import com.tom.cpl.gui.elements.Tooltip;
 import com.tom.cpl.gui.util.ButtonGroup;
@@ -536,18 +537,19 @@ public class EditorGui extends Frame {
 		});
 
 		pp.addButton(gui.i18nFormat("button.cpm.edit.add_template"), new InputPopup(this, gui.i18nFormat("label.cpm.template_link_input"), gui.i18nFormat("label.cpm.template_link_input.desc"), link -> {
-			new ProcessPopup<>(this, gui.i18nFormat("label.cpm.loading_template"), gui.i18nFormat("label.cpm.loading_template.desc"), () -> {
-				return EditorTemplate.create(editor, link);
-			}, t -> {
+			CompletableFuture<EditorTemplate> tf = EditorTemplate.create(editor, link);
+			openPopup(new FuturePopup<>(this, gui.i18nFormat("label.cpm.loading_template"), gui.i18nFormat("label.cpm.loading_template.desc"), tf));
+			tf.thenAcceptAsync(t -> {
 				editor.templates.add(t);
 				editor.restitchTextures();
 				editor.markDirty();
 				editor.updateGui();
-			}, e -> {
-				if(e instanceof InterruptedException)return;
+			}, gui::executeLater).exceptionally(e -> {
+				if(e instanceof InterruptedException)return null;
 				Log.warn("Failed to download template", e);
 				openPopup(new MessagePopup(this, gui.i18nFormat("label.cpm.error"), gui.i18nFormat("label.cpm.template_load_error", e.getMessage())));
-			}).start();
+				return null;
+			});
 		}, null));
 
 		pp.addButton(gui.i18nFormat("label.cpm.desc"), () -> openPopup(new DescPopup(this, true, null)));

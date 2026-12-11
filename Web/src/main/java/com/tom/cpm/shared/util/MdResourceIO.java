@@ -1,7 +1,6 @@
 package com.tom.cpm.shared.util;
 
 import java.io.IOException;
-import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 
 import com.tom.cpl.util.Image;
@@ -9,10 +8,7 @@ import com.tom.cpm.web.client.java.Java;
 import com.tom.cpm.web.client.util.ImageIO;
 
 import elemental2.dom.DomGlobal;
-import elemental2.dom.FileReader;
 import elemental2.promise.Promise;
-import elemental2.promise.Promise.PromiseExecutorCallbackFn.RejectCallbackFn;
-import elemental2.promise.Promise.PromiseExecutorCallbackFn.ResolveCallbackFn;
 
 public class MdResourceIO {
 
@@ -40,21 +36,7 @@ public class MdResourceIO {
 		Java.promiseToCf(DomGlobal.fetch("https://cpmweb.tom5454.com/" + path).then(b -> {
 			if (b.status != 200)return Promise.reject(b.statusText);
 			return b.blob();
-		}).then(blob -> new Promise<>((ResolveCallbackFn<String> res, RejectCallbackFn rej) -> {
-			FileReader reader = new FileReader();
-			reader.onloadend = __ -> {
-				res.onInvoke(reader.result.asString());
-				return null;
-			};
-			reader.onerror = __ -> {
-				rej.onInvoke(null);
-				return null;
-			};
-			reader.readAsDataURL(blob);
-		})).then(dataUrl -> {
-			String b64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
-			return Promise.resolve(Base64.getDecoder().decode(b64));
-		}), cf);
+		}).then(blob -> Java.blobToBytes(blob)), cf);
 		return cf;
 	}
 }

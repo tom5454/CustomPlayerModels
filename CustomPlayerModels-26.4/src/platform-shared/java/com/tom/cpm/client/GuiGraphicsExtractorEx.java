@@ -2,27 +2,25 @@ package com.tom.cpm.client;
 
 import java.util.function.Supplier;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-
 public interface GuiGraphicsExtractorEx {
-	void cpm$fillGradient(RenderPipeline renderPipeline, TextureSetup textureSetup, int x0, int y0, int x1, int y1,
+	void cpm$fillGradient(GuiPipeline renderPipeline, TextureSetup textureSetup, int x0, int y0, int x1, int y1,
 			int topLeft, int topRight, int bottomLeft, int bottomRight);
 
 	default void cpm$fillGradient(int x0, int y0, int x1, int y1,
 			int topLeft, int topRight, int bottomLeft, int bottomRight) {
-		cpm$fillGradient(RenderPipelines.GUI, TextureSetup.noTexture(), x0, y0, x1, y1, topLeft, topRight, bottomLeft, bottomRight);
+		cpm$fillGradient(GuiPipeline.DEFAULT, TextureSetup.noTexture(), x0, y0, x1, y1, topLeft, topRight, bottomLeft, bottomRight);
 	}
 
-	void cpm$fill(RenderPipeline renderPipeline, TextureSetup textureSetup, float x0, float y0, float x1, float y1, int color);
+	void cpm$fill(GuiPipeline renderPipeline, TextureSetup textureSetup, float x0, float y0, float x1, float y1, int color);
 
 	default void cpm$fill(float x0, float y0, float x1, float y1, int color) {
-		cpm$fill(RenderPipelines.GUI, TextureSetup.noTexture(), x0, y0, x1, y1, color);
+		cpm$fill(GuiPipeline.DEFAULT, TextureSetup.noTexture(), x0, y0, x1, y1, color);
 	}
 
 	<I, S extends PictureInPictureRenderState> void cpm$pip(I instance, int x0, int y0, int x1, int y1, StateFactory<I, S> sf);

@@ -13,7 +13,7 @@ import com.tom.cpm.shared.model.RootModelElement;
 import com.tom.cpm.shared.model.RootModelType;
 import com.tom.cpm.shared.model.render.VanillaModelPart;
 
-public class ModelPartRootInfo implements IModelPart, IResolvedModelPart {
+public class ModelPartRootInfo implements IModelPart.Resolved {
 	public static final int ROOT_HIDDEN          = 1 << 0;
 	public static final int ROOT_CREATE          = 1 << 1;
 	public static final int ROOT_MODEL           = 1 << 2;
@@ -60,11 +60,6 @@ public class ModelPartRootInfo implements IModelPart, IResolvedModelPart {
 		this.createFrom = createFrom;
 		this.hidden = hidden;
 		this.disableVanilla = disableVanilla;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })

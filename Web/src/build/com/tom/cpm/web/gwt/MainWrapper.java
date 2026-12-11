@@ -44,7 +44,7 @@ public class MainWrapper {
 			a.add("-setProperty");
 			a.add("cpm.version=" + args[1]);
 			a.add("-saveSource");
-			if (mode.equals("Viewer") || mode.equals("ProjectViewer")) {
+			if (mode.equals("Viewer") || mode.equals("ProjectViewer") || mode.equals("ModView")) {
 				a.add("-setProperty");
 				a.add("cpm.cdnEndpoint=https://cdn-cpmmodels.tom5454.com/content");
 			}

@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import com.tom.cpm.shared.editor.Editor;
@@ -35,9 +36,16 @@ public class TemplateLoaderV1 implements ProjectPartLoader {
 	public void load(Editor editor, IProject project) throws IOException {
 		project.jsonIfExists("templates.json", data -> {
 			JsonList lst = data.getList("templates");
+			List<CompletableFuture<EditorTemplate>> templates = new ArrayList<>();
 			lst.forEachMap(map -> {
-				editor.templates.add(EditorTemplate.load(editor, map));
+				templates.add(EditorTemplate.load(editor, map));
 			});
+			CompletableFuture<Void> cf = CompletableFuture.completedFuture(null);
+			List<EditorTemplate> loadedTemplates = new ArrayList<>();
+			for (CompletableFuture<EditorTemplate> tf : templates) {
+				cf = cf.thenCompose(__ -> tf).thenAccept(loadedTemplates::add);
+			}
+			project.future(cf, __ -> editor.templates.addAll(loadedTemplates));
 		});
 		project.jsonIfExists("template_settings.json", data -> {
 			if(editor.templateSettings == null)editor.templateSettings = new TemplateSettings(editor);

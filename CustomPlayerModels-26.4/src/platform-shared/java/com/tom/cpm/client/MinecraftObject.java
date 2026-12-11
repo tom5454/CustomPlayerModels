@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
@@ -25,7 +26,6 @@ import com.mojang.authlib.GameProfile;
 import com.tom.cpl.block.BiomeHandler;
 import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.IGui;
-import com.tom.cpl.gui.IKeybind;
 import com.tom.cpl.render.RenderTypeBuilder;
 import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpl.util.DynamicTexture.ITexture;
@@ -98,7 +98,7 @@ public class MinecraftObject implements MinecraftClientAccess {
 			if (loc == null)return;//No data
 			bound_loc = loc;
 			if (mc.getTextureManager().getTexture(loc) == null)
-				mc.getTextureManager().register(loc, dynTex);
+				mc.getTextureManager().registerProvider(loc, new ExternalTextureProvider(this.dynTex));
 		}
 
 		@Override
@@ -110,7 +110,7 @@ public class MinecraftObject implements MinecraftClientAccess {
 			int id = ID++;
 			dynTex = TextureResources.from2dImage(() -> "CPM Dynamic Texture #" + id, NativeImageIO.createFromBufferedImage(texture));
 			loc = Identifier.fromNamespaceAndPath("cpm", "dyn_" + id);
-			mc.getTextureManager().register(loc, dynTex);
+			mc.getTextureManager().registerProvider(loc, new ExternalTextureProvider(this.dynTex));
 		}
 
 		public static Identifier getBoundLoc() {
@@ -171,11 +171,6 @@ public class MinecraftObject implements MinecraftClientAccess {
 	public Object getCurrentPlayerIDObject() {
 		var mc = Minecraft.getInstance();
 		return PlayerProfile.getPlayerProfile(mc.player);
-	}
-
-	@Override
-	public List<IKeybind> getKeybinds() {
-		return KeyBindings.kbs;
 	}
 
 	@Override

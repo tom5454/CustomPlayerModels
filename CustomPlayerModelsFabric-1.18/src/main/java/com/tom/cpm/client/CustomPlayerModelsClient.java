@@ -15,9 +15,7 @@ import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 
 public class CustomPlayerModelsClient extends ClientBase implements ClientModInitializer {
 	public static CustomPlayerModelsClient INSTANCE;
@@ -29,25 +27,11 @@ public class CustomPlayerModelsClient extends ClientBase implements ClientModIni
 		init0();
 		mc.setTags(new AllTagManagers(ResourceManagerHelper.get(PackType.CLIENT_RESOURCES), CPMTagLoaderFabric::new));
 		ClientTickEvents.START_CLIENT_TICK.register(cl -> {
-			if(!cl.isPaused())
-				mc.getPlayerRenderManager().getAnimationEngine().tick();
+			mc.preTick(cl.isPaused());
 		});
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player == null)
-				return;
-
-			if(KeyBindings.gestureMenuBinding.consumeClick()) {
-				client.setScreen(new GuiImpl(GestureGui::new, null));
-			}
-
-			if(KeyBindings.renderToggleBinding.consumeClick()) {
-				Player.setEnableRendering(!Player.isEnableRendering());
-			}
-
-			mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-			CustomPlayerModels.api.clientApi().tickListeners(minecraft.isPaused());
+			mc.postTick(client.isPaused());
 		});
 		ScreenEvents.AFTER_INIT.register((mc, screen, sw, sh) -> {
 			ScreenEvents.beforeRender(screen).register((_1, _2, _3, _4, _5) -> PlayerProfile.inGui = true);

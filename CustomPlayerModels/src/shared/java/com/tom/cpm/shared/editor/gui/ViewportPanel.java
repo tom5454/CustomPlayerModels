@@ -220,7 +220,8 @@ public class ViewportPanel extends ViewportPanelBase3d {
 		}
 
 		float lsa = 0.75f;
-		float ls = editor.playVanillaAnims.get() || editor.selectedAnim == null ? MinecraftClientAccess.get().getPlayerRenderManager().getAnimationEngine().getTicks() * 0.2f - 1.5f * (1.0F - partialTicks) : 1;
+		float pt = MinecraftClientAccess.get().getPlayerRenderManager().getAnimationEngine().getTicks() + partialTicks;
+		float ls = editor.playVanillaAnims.get() || editor.selectedAnim == null ? pt * 0.2f - 1.5f : 1;
 
 		editor.applyRenderPoseForAnim(pose -> {
 			switch (pose) {

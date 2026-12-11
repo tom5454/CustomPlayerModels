@@ -18,6 +18,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.EditBox;
@@ -28,7 +29,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -102,14 +102,14 @@ public class GuiImpl extends Screen implements IGui {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		try {
 			this.graphics = graphics;
 			graphics.pose().pushMatrix();
 			stack = new CtxStack(width, height);
 			float pt = minecraft.getDeltaTracker().getRealtimeDeltaTicks();
 			graphics.enableScissor(0, 0, width, height);
-			this.gui.draw(mouseX, mouseY, pt);
+			this.gui.draw(graphics.mouseX(), graphics.mouseY(), pt);
 		} catch (Throwable e) {
 			onGuiException("Error drawing gui", e, true);
 		} finally {
@@ -123,7 +123,7 @@ public class GuiImpl extends Screen implements IGui {
 			graphics.requestCursor(CursorType.DEFAULT);
 		}
 		if(minecraft.player != null && gui.enableChat()) {
-			((HudAccessor) minecraft.gui.hud).callExtractChat(graphics, minecraft.getDeltaTracker());
+			((HudAccessor) minecraft.gui.hud).callExtractChat(graphics);
 		}
 	}
 
@@ -178,6 +178,7 @@ public class GuiImpl extends Screen implements IGui {
 			int keyCode = keyEvent.key();
 			int scanCode = keyEvent.keycode();
 			this.keyModif.setModifier(keyEvent.modifiers());
+			this.keyModif.setRepeat(keyEvent.repeat());
 			var key = InputConstants.getKey(keyEvent);
 			String keyName = key.getName();
 			if (keyName.startsWith("key.keyboard.")) {
@@ -185,6 +186,7 @@ public class GuiImpl extends Screen implements IGui {
 			}
 			KeyboardEvent evt = new KeyboardEvent(keyCode, scanCode, (char) -1, keyName);
 			gui.keyPressed(evt);
+			this.keyModif.setRepeat(false);
 			if(!evt.isConsumed()) {
 				if(minecraft.player != null && minecraft.options.keyChat.matches(keyEvent) && minecraft.options.chatVisibility().get() != ChatVisiblity.HIDDEN) {
 					Minecraft.getInstance().schedule(() -> {
@@ -198,6 +200,7 @@ public class GuiImpl extends Screen implements IGui {
 			}
 			return true;
 		} catch (Throwable e) {
+			this.keyModif.setRepeat(false);
 			onGuiException("Error processing key event", e, false);
 			return true;
 		}
@@ -334,8 +337,8 @@ public class GuiImpl extends Screen implements IGui {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-			super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+			super.extractRenderState(graphics);
 			String[] txt = I18n.get("error.cpm.crash", error).split("\\\\");
 			for (int i = 0; i < txt.length; i++) {
 				graphics.centeredText(this.font, txt[i], this.width / 2, 15 + i * 10, 0xFFFFFFFF);
@@ -372,14 +375,14 @@ public class GuiImpl extends Screen implements IGui {
 	public void drawTexture(int x, int y, int w, int h, int u, int v, String texture) {
 		x += getOffset().x;
 		y += getOffset().y;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.tryBuild("cpm", "textures/gui/" + texture + ".png"), x, y, u, v, w, h, 256, 256);
+		graphics.blit(GuiPipeline.TEXTURED, Identifier.tryBuild("cpm", "textures/gui/" + texture + ".png"), x, y, u, v, w, h, 256, 256);
 	}
 
 	@Override
 	public void drawTexture(int x, int y, int w, int h, int u, int v, String texture, int color) {
 		x += getOffset().x;
 		y += getOffset().y;
-		graphics.blit(RenderPipelines.GUI_TEXTURED, Identifier.tryBuild("cpm", "textures/gui/" + texture + ".png"), x, y, u, v, w, h, 256, 256, color);
+		graphics.blit(GuiPipeline.TEXTURED, Identifier.tryBuild("cpm", "textures/gui/" + texture + ".png"), x, y, u, v, w, h, 256, 256, color);
 	}
 
 	@Override
@@ -445,7 +448,7 @@ public class GuiImpl extends Screen implements IGui {
 				settingText = false;
 				updateField = false;
 			}
-			field.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+			field.extractRenderState(graphics);
 		}
 
 		@Override
@@ -455,7 +458,7 @@ public class GuiImpl extends Screen implements IGui {
 				if(field.charTyped(new CharacterEvent(evt.charTyped)))
 					evt.consume();
 			} else {
-				if(field.keyPressed(new KeyEvent(evt.keyCode, evt.scancode, keyModif.modifiers())) || field.canConsumeInput())
+				if(field.keyPressed(new KeyEvent(evt.keyCode, evt.scancode, keyModif.modifiers(), keyModif.isRepeat())) || field.canConsumeInput())
 					evt.consume();
 			}
 		}
@@ -574,9 +577,9 @@ public class GuiImpl extends Screen implements IGui {
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor gr, int mouseX, int mouseY, float partialTicks) {
-			GuiImpl.this.extractRenderState(gr, Integer.MIN_VALUE, Integer.MIN_VALUE, partialTicks);
-			super.extractRenderState(gr, mouseX, mouseY, partialTicks);
+		public void extractRenderState(GuiGraphicsExtractor gr) {
+			gr.extractWithoutMouse(() -> GuiImpl.this.extractRenderState(gr));
+			super.extractRenderState(gr);
 		}
 
 		@Override
@@ -726,6 +729,7 @@ public class GuiImpl extends Screen implements IGui {
 
 	private class ModifierUtil implements InputWithModifiers {
 		private int modifier;
+		private boolean repeat;
 
 		@Override
 		public int input() {
@@ -739,6 +743,14 @@ public class GuiImpl extends Screen implements IGui {
 
 		public void setModifier(int modifier) {
 			this.modifier = modifier;
+		}
+
+		public boolean isRepeat() {
+			return repeat;
+		}
+
+		public void setRepeat(boolean repeat) {
+			this.repeat = repeat;
 		}
 	}
 }

@@ -9,7 +9,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'gradlefix:ForgeGradle:1.2-fix2'
+        classpath 'gradlefix:ForgeGradle:1.2-fix3'
     }
 }
 

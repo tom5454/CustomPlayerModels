@@ -47,6 +47,7 @@ import com.tom.cpm.blockbench.proxy.Texture;
 import com.tom.cpm.blockbench.proxy.Undo;
 import com.tom.cpm.blockbench.proxy.Undo.UndoData;
 import com.tom.cpm.blockbench.proxy.Vectors.JsVec3;
+import com.tom.cpm.blockbench.proxy.VueComponent;
 import com.tom.cpm.blockbench.util.JsonUtil;
 import com.tom.cpm.blockbench.util.PopupDialogs;
 import com.tom.cpm.blockbench.util.PopupDialogs.UserException;
@@ -92,10 +93,7 @@ import com.tom.cpm.web.client.util.ImageIO;
 import com.tom.ugwt.client.JsArrayE;
 
 import elemental2.dom.DomGlobal;
-import elemental2.dom.FileReader;
 import elemental2.promise.Promise;
-import elemental2.promise.Promise.PromiseExecutorCallbackFn.RejectCallbackFn;
-import elemental2.promise.Promise.PromiseExecutorCallbackFn.ResolveCallbackFn;
 import jsinterop.base.Js;
 import jsinterop.base.JsPropertyMap;
 
@@ -518,10 +516,8 @@ public class BlockbenchExport {
 			pr.id = "cpm_list_decimals";
 			pr.title = I18n.get("bb-label.warn.uvDecimalFixer.list");
 			pr.singleButton = true;
-			pr.lines = new String[] {"<div>" +
-					I18n.formatBr("bb-label.warn.uvDecimalFixer.info") +
-					decFixApplied.stream().collect(Collectors.joining("<br>", "<div style='padding: 8px;'>", "</div></div>"))
-			};
+			pr.component = VueComponent.create("decimal_fixer_info");
+			pr.component.data.set("items", decFixApplied.toArray(new String[0]));
 			pr.onCancel = () -> {
 				res.onInvoke(false);
 				return true;
@@ -904,19 +900,8 @@ public class BlockbenchExport {
 		if(tst.editable) {
 			final ETextures fe = e;
 			return DomGlobal.fetch(t.source).then(b -> b.blob()).
-					then(blob -> new Promise<>((ResolveCallbackFn<String> res, RejectCallbackFn rej) -> {
-						FileReader reader = new FileReader();
-						reader.onloadend = __ -> {
-							res.onInvoke(reader.result.asString());
-							return null;
-						};
-						reader.onerror = __ -> {
-							rej.onInvoke("File read error");
-							return null;
-						};
-						reader.readAsDataURL(blob);
-					})).then(dataUrl -> {
-						String b64 = dataUrl.substring(dataUrl.indexOf(',') + 1);
+					then(b -> Java.blobToBase64(b)).
+					then(b64 -> {
 						return ImageIO.loadImage(b64, true, false);
 					}).then(img -> {
 						fe.provider.size = new Vec2i(t.uv_width, t.uv_height);

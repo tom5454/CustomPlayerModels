@@ -11,7 +11,7 @@ import com.tom.cpl.gui.elements.Button;
 import com.tom.cpl.gui.elements.ChooseElementPopup;
 import com.tom.cpl.gui.elements.PopupMenu;
 import com.tom.cpl.math.Vec2i;
-import com.tom.cpm.shared.MinecraftClientAccess;
+import com.tom.cpm.shared.KeyBindings;
 import com.tom.cpm.shared.gui.gesture.IGestureButtonContainer.BoundKeyInfo;
 import com.tom.cpm.shared.parts.anim.menu.AbstractGestureButtonData;
 
@@ -86,11 +86,9 @@ public class AbstractGestureButton extends Button implements IGestureButton {
 		super.keyPressed(event);
 		if (isHovered) {
 			String keybindPressed = null;
-			for (IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
-				if(kb.getName().startsWith("qa")) {
-					if(kb.isPressed(event)) {
-						keybindPressed = kb.getName();
-					}
+			for (IKeybind kb : KeyBindings.quickAccess) {
+				if(kb.isPressed(event)) {
+					keybindPressed = kb.getName();
 				}
 			}
 			if (keybindPressed != null) {
@@ -120,7 +118,7 @@ public class AbstractGestureButton extends Button implements IGestureButton {
 		public String toString() {
 			String i = getId();
 			String bound = null;
-			for (IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
+			for (IKeybind kb : KeyBindings.quickAccess) {
 				if (kb.getName().equals(i)) {
 					bound = kb.getBoundKey();
 					if (bound.isEmpty())bound = null;

@@ -29,14 +29,11 @@ import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import com.tom.cpl.tag.AllTagManagers;
-import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.client.GuiGraphicsExtractorEx.RegistrationHandler;
 import com.tom.cpm.common.Command;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.gui.SettingsGui;
 
 public class CustomPlayerModelsClient extends ClientBase {
@@ -44,7 +41,7 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	public void preInit(FMLJavaModLoadingContext ctx) {
 		init0();
-		RegisterKeyMappingsEvent.BUS.addListener(KeyBindings::init);
+		RegisterKeyMappingsEvent.BUS.addListener(CPMKeyBindings::init);
 		RegisterClientReloadListenersEvent.BUS.addListener(INSTANCE::registerReloadListeners);
 		RegisterPictureInPictureRendererEvent.BUS.addListener(INSTANCE::registerPip);
 		ctx.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, scr) -> new GuiImpl(SettingsGui::new, scr)));
@@ -94,27 +91,12 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	@SubscribeEvent
 	public void clientTickPre(ClientTickEvent.Pre evt) {
-		if(!Minecraft.getInstance().isPaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
-		}
+		mc.preTick(Minecraft.getInstance().isPaused());
 	}
 
 	@SubscribeEvent
 	public void clientTickPost(ClientTickEvent.Post evt) {
-		if (Minecraft.getInstance().player == null)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.consumeClick()) {
-			Minecraft.getInstance().setScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.consumeClick()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(Minecraft.getInstance().isPaused());
+		mc.postTick(Minecraft.getInstance().isPaused());
 	}
 
 	@SubscribeEvent

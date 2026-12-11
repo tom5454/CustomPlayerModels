@@ -3,9 +3,12 @@ package com.tom.cpm.shared.parts;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
+import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.definition.Link;
 import com.tom.cpm.shared.definition.ModelDefinition;
+import com.tom.cpm.shared.definition.SafetyException.BlockReason;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.model.Cube;
 import com.tom.cpm.shared.model.RenderedCube;
@@ -18,9 +21,11 @@ public class ModelPartDefinition implements IModelPart, IResolvedModelPart, Part
 	private List<IModelPart> otherParts;
 	private List<IResolvedModelPart> resolvedOtherParts;
 
+	@Deprecated
 	public ModelPartDefinition(IOHelper is, ModelDefinition def) throws IOException {
 		try {
 			int count = is.readVarInt();
+			def.check(ConfigKeys.MAX_CUBE_COUNT, count, BlockReason.TOO_MANY_CUBES);
 			cubes = new ArrayList<>();
 			for (int i = 0; i < count; i++) {
 				Cube c = Cube.loadDefinitionCube(is);
@@ -58,20 +63,24 @@ public class ModelPartDefinition implements IModelPart, IResolvedModelPart, Part
 		}
 	}
 
+	@Deprecated
 	public ModelPartDefinition(List<Cube> cubes) {
 		this.cubes = cubes;
 		this.otherParts = new ArrayList<>();
 	}
 
+	@Deprecated
 	@Override
-	public IResolvedModelPart resolve() throws IOException {
+	public CompletableFuture<IResolvedModelPart> resolve() {
 		resolvedOtherParts = new ArrayList<>();
+		CompletableFuture<Void> cf = CompletableFuture.completedFuture(null);
 		for (IModelPart t : otherParts) {
-			resolvedOtherParts.add(t.resolve());
+			cf = cf.thenCompose(__ -> t.resolve()).thenAccept(resolvedOtherParts::add);
 		}
-		return this;
+		return cf.thenApply(__ -> this);
 	}
 
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		dout.writeVarInt(cubes.size());
@@ -86,31 +95,37 @@ public class ModelPartDefinition implements IModelPart, IResolvedModelPart, Part
 		dout.writeObjectBlock(ModelPartEnd.END);
 	}
 
+	@Deprecated
 	@Override
 	public void preApply(ModelDefinition def) {
 		def.addCubes(rc);
 		resolvedOtherParts.forEach(p -> p.preApply(def));
 	}
 
+	@Deprecated
 	@Override
 	public void apply(ModelDefinition def) {
 		resolvedOtherParts.forEach(p -> p.apply(def));
 	}
 
+	@Deprecated
 	@Override
 	public void stitch(TextureStitcher stitcher) {
 		resolvedOtherParts.forEach(p -> p.stitch(stitcher));
 	}
 
+	@Deprecated
 	public void setOtherParts(List<IModelPart> otherParts) {
 		this.otherParts = otherParts;
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.DEFINITION;
 	}
 
+	@Deprecated
 	@Override
 	public String toString() {
 		StringBuilder bb = new StringBuilder("PartDefinition\n\tCubes: ");
@@ -123,16 +138,19 @@ public class ModelPartDefinition implements IModelPart, IResolvedModelPart, Part
 		return bb.toString();
 	}
 
+	@Deprecated
 	@Override
 	public void writePackage(IOHelper dout) throws IOException {
 		write(dout);
 	}
 
+	@Deprecated
 	@Override
 	public IModelPart toLink(Link link) {
 		return new ModelPartDefinitionLink(link);
 	}
 
+	@Deprecated
 	@Override
 	public void writeBlocks(IOHelper dout) throws IOException {
 		dout.writeObjectBlock(this);

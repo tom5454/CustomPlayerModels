@@ -38,6 +38,7 @@ import com.tom.cpm.shared.animation.IPose;
 import com.tom.cpm.shared.animation.StagedAnimation;
 import com.tom.cpm.shared.animation.VanillaPose;
 import com.tom.cpm.shared.editor.Editor;
+import com.tom.cpm.shared.editor.anim.AnimKey;
 import com.tom.cpm.shared.editor.anim.AnimationDisplayData;
 import com.tom.cpm.shared.editor.anim.AnimationDisplayData.Slot;
 import com.tom.cpm.shared.editor.anim.AnimationDisplayData.Type;
@@ -355,52 +356,6 @@ public class AnimTestPanel extends Panel {
 			if(anim.key.pose == p) {
 				anim.enable = true;
 			}
-		}
-	}
-
-	private class AnimKey {
-		private AnimationType type;
-		private String name;
-		private IPose pose;
-
-		public AnimKey(EditorAnim anim) {
-			if(anim.type.isStaged()) {
-				anim = anim.findLinkedAnim();
-				if(anim == null)return;
-			}
-			type = anim.type;
-			name = anim.getId();
-			pose = anim.pose;
-		}
-
-		@Override
-		public int hashCode() {
-			final int prime = 31;
-			int result = 1;
-			result = prime * result + ((name == null) ? 0 : name.hashCode());
-			result = prime * result + ((pose == null) ? 0 : pose.hashCode());
-			result = prime * result + ((type == null) ? 0 : type.hashCode());
-			return result;
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj) return true;
-			if (obj == null) return false;
-			if (getClass() != obj.getClass()) return false;
-			AnimKey other = (AnimKey) obj;
-			if (name == null) {
-				if (other.name != null) return false;
-			} else if (!name.equals(other.name)) return false;
-			if (pose == null) {
-				if (other.pose != null) return false;
-			} else if (!pose.equals(other.pose)) return false;
-			if (type != other.type) return false;
-			return true;
-		}
-
-		public boolean matches(IPose pose) {
-			return (type == AnimationType.POSE || type == AnimationType.CUSTOM_POSE) && this.pose.equals(pose);
 		}
 	}
 

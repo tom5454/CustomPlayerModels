@@ -46,7 +46,7 @@ dependencies {
 	compileOnly("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 	localRuntime("net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
 	
-	implementation("com.terraformersmc:modmenu:18.0.0-alpha.8") {
+	implementation("com.terraformersmc:modmenu:18.0.1") {
         exclude(group: "net.fabricmc.fabric-api")
     }
 	

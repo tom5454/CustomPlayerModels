@@ -11,8 +11,9 @@ import com.tom.cpm.shared.model.RootModelElement;
 import com.tom.cpm.shared.model.render.VanillaModelPart;
 
 @Deprecated
-public class ModelPartPlayer implements IModelPart, IResolvedModelPart {
+public class ModelPartPlayer implements IModelPart.Resolved {
 	private boolean[] keep = new boolean[8];
+	@Deprecated
 	public ModelPartPlayer(IOHelper in, ModelDefinition def) throws IOException {
 		int keep = in.read();
 		for (int i = 0; i < this.keep.length; i++) {
@@ -20,10 +21,12 @@ public class ModelPartPlayer implements IModelPart, IResolvedModelPart {
 		}
 	}
 
+	@Deprecated
 	public ModelPartPlayer() {
 		Arrays.fill(keep, true);
 	}
 
+	@Deprecated
 	public ModelPartPlayer(Editor editor) {
 		editor.elements.forEach(e -> {
 			if(e.rc instanceof RootModelElement && !e.duplicated) {
@@ -35,6 +38,7 @@ public class ModelPartPlayer implements IModelPart, IResolvedModelPart {
 		});
 	}
 
+	@Deprecated
 	@Override
 	public void preApply(ModelDefinition def) {
 		for (int i = 0;i<PlayerModelParts.VALUES.length;i++) {
@@ -43,11 +47,7 @@ public class ModelPartPlayer implements IModelPart, IResolvedModelPart {
 		}
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		int v = 0;
@@ -57,6 +57,7 @@ public class ModelPartPlayer implements IModelPart, IResolvedModelPart {
 		dout.write(v);
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.PLAYER;

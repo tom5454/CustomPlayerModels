@@ -9,7 +9,7 @@ import com.tom.cpm.shared.definition.SafetyException;
 import com.tom.cpm.shared.definition.SafetyException.BlockReason;
 import com.tom.cpm.shared.io.IOHelper;
 
-public class ModelPartUUIDLockout implements IModelPart, IResolvedModelPart {
+public class ModelPartUUIDLockout implements IModelPart.Resolved {
 	private UUID lockID;
 
 	public ModelPartUUIDLockout(IOHelper in, ModelDefinition def) throws IOException {
@@ -18,11 +18,6 @@ public class ModelPartUUIDLockout implements IModelPart, IResolvedModelPart {
 
 	public ModelPartUUIDLockout(UUID uuid) {
 		this.lockID = uuid;
-	}
-
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
 	}
 
 	@Override

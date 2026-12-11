@@ -13,12 +13,16 @@ public class CPMLoadingPlugin {
 	public static boolean deobf;
 	public static boolean isLoaded;
 
-	public static void premain(String arg, Instrumentation ins) {
-		CPMTransformerService.LOG.info("CPM Agent Starting");
+	public static void init() {
 		CPMTransformerService.LOG.info("CPM Version: " + CPMVersion.getVersion());
 		CPMLoadingPlugin.deobf = System.getProperty("cpmcore.deobf", "false").equalsIgnoreCase("true");
 		isLoaded = true;
 		CPMTransformerService.init();
+	}
+
+	public static void premain(String arg, Instrumentation ins) {
+		CPMTransformerService.LOG.info("CPM Agent Starting");
+		init();
 		ins.addTransformer(new ClassFileTransformer() {
 
 			@Override
@@ -33,6 +37,10 @@ public class CPMLoadingPlugin {
 			}
 
 		});
+		handleDump();
+	}
+
+	private static void handleDump() {
 		String d = System.getProperty("cpmcore.dump", "");
 		if (!d.isEmpty()) {
 			File zip = new File(System.getProperty("cpmcore.dumpsrc"));
@@ -45,5 +53,4 @@ public class CPMLoadingPlugin {
 				System.exit(0);
 		}
 	}
-
 }

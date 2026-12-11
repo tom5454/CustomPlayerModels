@@ -15,9 +15,7 @@ import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.util.Log;
 
 public class CustomPlayerModelsClient extends ClientBase implements ClientModInitializer {
@@ -32,25 +30,11 @@ public class CustomPlayerModelsClient extends ClientBase implements ClientModIni
 		if(irisLoaded)Log.info("Iris detected, enabling iris compatibility");
 		mc.setTags(new AllTagManagers(ResourceManagerHelper.get(ResourcePackType.CLIENT_RESOURCES), CPMTagLoaderFabric::new));
 		ClientTickEvents.START_CLIENT_TICK.register(cl -> {
-			if(!cl.isPaused())
-				mc.getPlayerRenderManager().getAnimationEngine().tick();
+			mc.preTick(cl.isPaused());
 		});
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
-			if (client.player == null)
-				return;
-
-			if(KeyBindings.gestureMenuBinding.consumeClick()) {
-				client.setScreen(new GuiImpl(GestureGui::new, null));
-			}
-
-			if(KeyBindings.renderToggleBinding.consumeClick()) {
-				Player.setEnableRendering(!Player.isEnableRendering());
-			}
-
-			mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-			CustomPlayerModels.api.clientApi().tickListeners(minecraft.isPaused());
+			mc.postTick(client.isPaused());
 		});
 		init1();
 		CustomPlayerModels.LOG.info("Customizable Player Models Client Initialized");

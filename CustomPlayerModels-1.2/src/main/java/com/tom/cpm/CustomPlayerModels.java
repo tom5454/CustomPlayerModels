@@ -1,6 +1,7 @@
 package com.tom.cpm;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.EnumSet;
 
 import net.minecraft.src.EntityPlayer;
@@ -24,6 +25,7 @@ import com.tom.cpm.shared.PlatformFeature;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
+import cpw.mods.fml.common.ModContainer;
 
 public class CustomPlayerModels implements MinecraftCommonAccess {
 	public static final String ID = "customplayermodels";
@@ -38,6 +40,19 @@ public class CustomPlayerModels implements MinecraftCommonAccess {
 		proxy.init();
 		ServerHandler.init();
 
+		for (final ModContainer mc : Loader.getModList()) {
+			try {
+				Object mod = mc.getMod();
+				if (mod != null) {
+					Method m = mod.getClass().getDeclaredMethod("cpm$getPluginClass");
+					String clz = (String) m.invoke(mod);
+					api.registerPluginClass(clz);
+				}
+			} catch (Exception e) {
+				continue;
+			}
+		}
+		log.info("Customizable Player Models API initialized: " + api.getPluginStatus());
 		api.buildCommon().player(EntityPlayer.class).init();
 		proxy.apiInit();
 
@@ -47,23 +62,6 @@ public class CustomPlayerModels implements MinecraftCommonAccess {
 	public static CommonProxy makeProxy() {
 		throw new AbstractMethodError("Injector failed");
 	}
-
-	/*@Mod.IMCCallback
-	public void processIMC(IMCEvent event) {
-		event.getMessages().forEach(m -> {
-			try {
-				if(m.key.equals("api")) {
-					ICPMPlugin plugin = (ICPMPlugin) Class.forName(m.getStringValue()).newInstance();
-					api.register(plugin);
-				}
-			} catch (Throwable e) {
-				log.error("Mod " + m.getSender() + " provides a broken implementation of CPM api", e);
-			}
-		});
-		log.info("Customizable Player Models IMC processed: " + api.getPluginStatus());
-		api.buildCommon().player(EntityPlayer.class).init();
-		proxy.apiInit();
-	}*/
 
 	private ModConfigFile cfg;
 

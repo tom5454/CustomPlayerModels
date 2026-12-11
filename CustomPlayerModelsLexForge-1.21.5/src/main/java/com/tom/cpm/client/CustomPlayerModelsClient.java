@@ -24,13 +24,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import com.tom.cpl.tag.AllTagManagers;
-import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.common.Command;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.gui.SettingsGui;
 
 public class CustomPlayerModelsClient extends ClientBase {
@@ -38,7 +35,7 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	public void preInit(FMLJavaModLoadingContext ctx) {
 		init0();
-		ctx.getModEventBus().addListener(KeyBindings::init);
+		ctx.getModEventBus().addListener(CPMKeyBindings::init);
 		ctx.getModEventBus().addListener(INSTANCE::registerReloadListeners);
 		ctx.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, scr) -> new GuiImpl(SettingsGui::new, scr)));
 	}
@@ -89,23 +86,11 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	@SubscribeEvent
 	public void clientTick(ClientTickEvent evt) {
-		if(evt.phase == Phase.START && !Minecraft.getInstance().isPaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		if (evt.phase == Phase.START) {
+			mc.preTick(Minecraft.getInstance().isPaused());
+		} else {
+			mc.postTick(Minecraft.getInstance().isPaused());
 		}
-		if (Minecraft.getInstance().player == null || evt.phase == Phase.START)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.consumeClick()) {
-			Minecraft.getInstance().setScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.consumeClick()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(Minecraft.getInstance().isPaused());
 	}
 
 	@SubscribeEvent

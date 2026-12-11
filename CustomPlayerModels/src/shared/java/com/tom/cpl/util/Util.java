@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 public class Util {
@@ -72,5 +73,11 @@ public class Util {
 		}
 		ip = bb.toString();
 		return ip;
+	}
+
+	public static <T> CompletableFuture<T> exceptionally(Throwable thr) {
+		CompletableFuture<T> cf = new CompletableFuture<>();
+		cf.completeExceptionally(thr);
+		return cf;
 	}
 }

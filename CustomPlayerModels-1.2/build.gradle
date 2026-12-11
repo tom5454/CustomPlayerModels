@@ -43,6 +43,7 @@ configurations {
     sourceSets.main.compileClasspath = configurations.priority + sourceSets.main.compileClasspath
     shade
     implementation.extendsFrom shade
+    nil
 }
 
 task shadowJarPrimer(type: com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar) {
@@ -65,6 +66,15 @@ task shadowJarPrimer(type: com.github.jengelman.gradle.plugins.shadow.tasks.Shad
     from(files("${buildDir}/at"))
 }
 
+def nilStageDir = file("${buildDir}/nilmods")
+task stageNilJar(type: Copy, dependsOn: shadowJarPrimer) {
+    doFirst {
+        delete nilStageDir
+    }
+    from shadowJarPrimer.archivePath
+    into nilStageDir
+}
+
 volde {
 	runs {
 		def dump = file("${buildDir}/obf_dump.cfg").absolutePath
@@ -81,6 +91,20 @@ volde {
 			vmArg "-Dcpmcore.dump=${dump}"
 			vmArg "-Dcpmcore.dumpsrc=${shadowJarPrimer.archivePath}"
 			vmArg "-javaagent:${shadowJarPrimer.archivePath}"
+		}
+		nilClient {
+			client()
+			programArg "tom5454"
+			vmArg "-Xdebug"
+			vmArg "-Xrunjdwp:server=y,transport=dt_socket,address=4100,suspend=y"
+			vmArg "-Dcpm.debug=true"
+			vmArg "-Dcpmcore.deobf=true"
+			vmArg "-Dcpmcore.spc=true"
+			vmArg "-Dcpmcore.env.client=true"
+			vmArg "-Dcpmcore.asm_dump=true"
+			vmArg "-Dcpmcore.dump=${dump}"
+			vmArg "-Dcpmcore.dumpsrc=${shadowJarPrimer.archivePath}"
+			vmArg "-Dnil.discoverPath=${nilStageDir.absolutePath}"
 		}
 		obfDump {
 			environment = "client"
@@ -100,6 +124,16 @@ afterEvaluate {
 	tasks.withType(JavaExec) { task ->
 	    if (task.name.startsWith("run")) {
 	        dependsOn shadowJarPrimer
+	        task.systemProperty "user.home", "${projectDir.absolutePath}/run"
+	        
+	        def builtJar = jar.archivePath
+	    	task.classpath = task.classpath.filter { File f ->
+                f != builtJar && !jar.outputs.files.contains(f)
+            }
+	    }
+	    if (task.name == "runNilClient") {
+	    	task.jvmArgs("-javaagent:${configurations.nil.singleFile.absolutePath}")
+	    	dependsOn stageNilJar
 	    }
 	}
 }
@@ -119,6 +153,10 @@ sourceSets {
 	}
 }
 
+repositories {
+	maven { url "https://repo.sleeping.town" }
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${minecraftVersion}"
 	forgeClient "net.minecraftforge:forge:${forgeVersion}:client@zip"
@@ -126,6 +164,8 @@ dependencies {
 	mappings "net.minecraftforge:forge:${forgeVersion}:src@zip"
 	accessTransformers files("${buildDir}/at/META-INF/cpm_at.cfg")
 	compileOnly "com.mojang:brigadier:1.0.18"
+	compileOnly "com.unascribed:nilloader:1.4.1"
+	nil "com.unascribed:nilloader:1.4.1"
 	
 	shade "com.google.guava:guava:17.0"
 	shade "com.google.code.gson:gson:2.8.5"
@@ -171,24 +211,15 @@ processResources
 {
     // this will ensure that this task is redone when the versions change.
     inputs.property "version", project.version
-
-    // replace stuff in mcmod.info, nothing else
-    from(sourceSets.main.resources.srcDirs) {
-        include 'cpm.version'
-                
-        // replace version and mcversion
-        expand 'version':project.version
-    }
     
-    // copy everything else, thats not the mcmod.info
-    from(sourceSets.main.resources.srcDirs) {
-        exclude 'cpm.version'
+    filesMatching(['cpm.version', 'cpm.nilmod.css']) {
+    	expand 'version':project.version
     }
 }
 
-def remapAT_func() {
+def remapAT_func(full) {
 	println "Loading remap data"
-	def srgFilesDir = "${buildDir}/extractedFiles"
+	def srgFilesDir = "mappings"
     def mappingFD = [:]
     def mappingCL = [:]
     def mappingMD = [:]
@@ -533,26 +564,28 @@ def remapAT_func() {
     	}
     }
     file("./src/main/resources/META-INF/cpm_core_dev.cfg").eachLine(parser)
-    file("${buildDir}/obf_dump.cfg").eachLine(parser)
+    def obfDumpF = file("${buildDir}/obf_dump.cfg")
+    if(full)obfDumpF.eachLine(parser)
+    else if(!obfDumpF.exists())throw new GradleException("Obfuscation dump failed, missing ${buildDir}/obf_dump.cfg file")
     
     file("${buildDir}/at/META-INF/cpm_core.cfg").text = newText
     file("${buildDir}/remap_fails.log").text = remapFails
 }
 
 task remapAT {
-	remapAT_func()
+	remapAT_func(false)
 }
 
 //Disable remap and give a dummy jar to stop renaming things
 tasks.named('remapJarForRelease').configure {
     enabled = false
-    input = file("${buildDir}/of.jar")
+    input = file("${buildDir}/dummy.jar")
 }
 
 task remapFull {
 	dependsOn("runObfDump")
 	doLast {
-		remapAT_func()
+		remapAT_func(true)
 	}
 }
 

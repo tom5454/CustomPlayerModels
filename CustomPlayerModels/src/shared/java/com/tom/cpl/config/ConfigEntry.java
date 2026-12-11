@@ -116,12 +116,34 @@ public class ConfigEntry {
 
 	@SuppressWarnings("unchecked")
 	public ConfigEntry getEntry(String name) {
-		return entries.computeIfAbsent(name, k -> new ConfigEntry((Map<String, Object>) data.computeIfAbsent(name, k2 -> new HashMap<>()), changeListener));
+		ConfigEntry ce = entries.get(name);
+		if (ce == null) {
+			synchronized (data) {
+				ce = entries.get(name);
+				if (ce == null) {
+					Map<String, Object> d = (Map<String, Object>) data.computeIfAbsent(name, k2 -> new HashMap<>());
+					ce = new ConfigEntry(d, changeListener);
+					entries.put(name, ce);
+				}
+			}
+		}
+		return ce;
 	}
 
 	@SuppressWarnings("unchecked")
 	public ConfigEntryList getEntryList(String name) {
-		return lists.computeIfAbsent(name, k -> new ConfigEntryList((List<Object>) data.computeIfAbsent(name, k2 -> new ArrayList<>()), changeListener));
+		ConfigEntryList ce = lists.get(name);
+		if (ce == null) {
+			synchronized (data) {
+				ce = lists.get(name);
+				if (ce == null) {
+					List<Object> d = (List<Object>) data.computeIfAbsent(name, k2 -> new ArrayList<>());
+					ce = new ConfigEntryList(d, changeListener);
+					lists.put(name, ce);
+				}
+			}
+		}
+		return ce;
 	}
 
 	public boolean hasEntry(String name) {

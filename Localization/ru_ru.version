@@ -1572,5 +1572,8 @@
   "label.cpm.pose.spear_left": "Spear Left",
   "label.cpm.pose.spear_right": "Spear Right",
   "button.cpm.heldItem.spear": "Spear",
-  "bb-label.error.initFailed": "Unexpected error while loading the CPM Plugin"
+  "bb-label.error.initFailed": "Unexpected error while loading the CPM Plugin",
+  "web-label.modview.layer": "Value Pose",
+  "web-label.modview.texture": "Texture Sheet",
+  "fbxtool-button.exportFBX": "Export FBX"
 }

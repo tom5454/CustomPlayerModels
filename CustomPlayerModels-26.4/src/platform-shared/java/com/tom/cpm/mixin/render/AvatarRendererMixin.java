@@ -126,24 +126,24 @@ extends LivingEntityRenderer<AvatarlikeEntity, AvatarRenderState, PlayerModel> i
 		}
 	}
 
-	@Inject(at = @At("HEAD"), method = "renderRightHand")
+	@Inject(at = @At("HEAD"), method = "submitRightHand")
 	public void onRenderRightArmPre(final PoseStack poseStack, final SubmitNodeCollector vertexConsumers, final int i, final Identifier Identifier, final boolean sleeve, CallbackInfo cbi, @Local LocalRef<SubmitNodeCollector> snc) {
 		CPMSubmitNodeCollector.injectSNC(snc);
 		CustomPlayerModelsClient.INSTANCE.renderHand(getModel());
 	}
 
-	@Inject(at = @At("HEAD"), method = "renderLeftHand")
+	@Inject(at = @At("HEAD"), method = "submitLeftHand")
 	public void onRenderLeftArmPre(final PoseStack poseStack, final SubmitNodeCollector vertexConsumers, final int i, final Identifier Identifier, final boolean sleeve, CallbackInfo cbi, @Local LocalRef<SubmitNodeCollector> snc) {
 		CPMSubmitNodeCollector.injectSNC(snc);
 		CustomPlayerModelsClient.INSTANCE.renderHand(getModel());
 	}
 
-	@Inject(at = @At("RETURN"), method = "renderRightHand")
+	@Inject(at = @At("RETURN"), method = "submitRightHand")
 	public void onRenderRightArmPost(final PoseStack poseStack, final SubmitNodeCollector vertexConsumers, final int i, final Identifier Identifier, final boolean sleeve, CallbackInfo cbi) {
 		CustomPlayerModelsClient.INSTANCE.renderHandPost(getModel());
 	}
 
-	@Inject(at = @At("RETURN"), method = "renderLeftHand")
+	@Inject(at = @At("RETURN"), method = "submitLeftHand")
 	public void onRenderLeftArmPost(final PoseStack poseStack, final SubmitNodeCollector vertexConsumers, final int i, final Identifier Identifier, final boolean sleeve, CallbackInfo cbi) {
 		CustomPlayerModelsClient.INSTANCE.renderHandPost(getModel());
 	}
@@ -152,7 +152,7 @@ extends LivingEntityRenderer<AvatarlikeEntity, AvatarRenderState, PlayerModel> i
 			value = "INVOKE",
 			target = "Lnet/minecraft/client/renderer/rendertype/RenderTypes;entityTranslucent("
 					+ "Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType;"
-			), method = "renderHand")
+			), method = "submitHand")
 	public Identifier getSkinTex(Identifier arg) {
 		ModelTexture tex = new ModelTexture(arg);
 		CustomPlayerModelsClient.mc.getPlayerRenderManager().bindSkin(getModel(), tex, TextureSheetType.SKIN);

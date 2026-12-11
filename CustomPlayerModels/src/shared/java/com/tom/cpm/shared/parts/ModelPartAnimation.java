@@ -39,11 +39,12 @@ import com.tom.cpm.shared.parts.anim.LegacyAnimationParser.Gesture;
 import com.tom.cpm.shared.parts.anim.LegacyAnimationParser.Pose;
 
 @Deprecated
-public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
+public class ModelPartAnimation implements IModelPart.Resolved {
 	private Map<Integer, ResolvedData> parsedData = new HashMap<>();
 	private int blankId, resetId;
 	private String modelProfilesId;
 
+	@Deprecated
 	public ModelPartAnimation(IOHelper din, ModelDefinition def) throws IOException {
 		while(true) {
 			Type type = din.readEnum(Type.VALUES);
@@ -286,6 +287,7 @@ public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
 		}
 	}
 
+	@Deprecated
 	public ModelPartAnimation(Editor e, List<IModelPart> otherParts) {
 		int[] idc = new int[] {0, 1};
 		int valMask = e.animEnc == null ? 0 :  PlayerSkinLayer.encode(e.animEnc.freeLayers);
@@ -428,11 +430,7 @@ public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
 		}
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		for (Entry<Integer, ResolvedData> entry : parsedData.entrySet()) {
@@ -623,6 +621,7 @@ public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
 		dout.writeEnum(Type.END);
 	}
 
+	@Deprecated
 	@Override
 	public void apply(ModelDefinition def) {
 		parsedData.values().forEach(rd -> {
@@ -720,11 +719,13 @@ public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
 		reg.setProfileId(modelProfilesId);
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.ANIMATION_DATA;
 	}
 
+	@Deprecated
 	@Override
 	public String toString() {
 		StringBuilder bb = new StringBuilder("Animations:");
@@ -735,31 +736,56 @@ public class ModelPartAnimation implements IModelPart, IResolvedModelPart {
 		return bb.toString();
 	}
 
+	@Deprecated
 	public static enum Type {
+		@Deprecated
 		END,
+		@Deprecated
 		POSE,
+		@Deprecated
 		GESTURE,
+		@Deprecated
 		ANIMATION_DATA_ROTATION,
+		@Deprecated
 		ANIMATION_DATA_POS,
+		@Deprecated
 		ANIMATION_DATA_VIS,
+		@Deprecated
 		ANIMATION_DATA_COLOR,
+		@Deprecated
 		ANIMATION_INFO,
+		@Deprecated
 		ENCODING,
+		@Deprecated
 		CTRL_IDS,
+		@Deprecated
 		ANIMATION_DATA_EXTRA,
+		@Deprecated
 		ANIMATION_DATA_INTERPOLATION,
+		@Deprecated
 		ANIMATION_DATA_SCALE,
+		@Deprecated
 		ANIMATION_DATA_LAYER_DEFAULT,
+		@Deprecated
 		ANIMATION_DATA_ORDER,
+		@Deprecated
 		ANIMATION_DATA_IS_PROPERTY,
+		@Deprecated
 		ANIMATION_DATA_GROUP,
+		@Deprecated
 		MODEL_PROFILES_ID,
+		@Deprecated
 		ANIMATION_DATA_COMMAND,
+		@Deprecated
 		ANIMATION_DATA_ENC,
+		@Deprecated
 		ANIMATION_MUST_FINISH,
+		@Deprecated
 		ANIMATION_SLIDER_OPT,
+		@Deprecated
 		ANIMATION_BUTTON_HIDDEN,
 		;
+		@Deprecated
 		public static final Type[] VALUES = values();
 	}
 

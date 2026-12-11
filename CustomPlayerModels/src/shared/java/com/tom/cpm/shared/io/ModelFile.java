@@ -36,7 +36,7 @@ public class ModelFile {
 		mf.fname = name;
 		mf.name = h.readUTF();
 		mf.desc = h.readUTF();
-		mf.dataBlock = h.readByteArray();
+		mf.dataBlock = h.readByteArray(65536);
 		byte[] ovf = h.readByteArray();
 		if(ovf.length != 0) {
 			mf.overflowLocal = ovf;

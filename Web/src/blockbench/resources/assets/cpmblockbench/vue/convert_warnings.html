@@ -1,0 +1,15 @@
+<div style='display: flex;flex-direction: column;'>
+	<div v-for="(w, index) in warnings" :key="index" class='tool widget cpm_warn_msg' style='text-align: left; display: flex; flex: 1; justify-content: space-between;'>
+		<div v-if="w.tooltip" class='tooltip' style='margin-left: 0px;'>
+			{{w.tooltip}}
+		</div>
+		<div style='align-self: center;'>
+			{{w.message}}
+		</div>
+		<div v-if="w.quickFix">
+			<button @click="quickFix(index)">
+				{{w.info ? i18nGet("label.cpm.info") : i18nGet("bb-button.autoFix")}}
+			</button>
+		</div>
+	</div>
+</div>

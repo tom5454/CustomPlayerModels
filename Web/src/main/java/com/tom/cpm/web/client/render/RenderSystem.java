@@ -90,13 +90,16 @@ public class RenderSystem implements RetroGLAccess<String> {
 	private static boolean passEvent;
 	private static double lastFrameTime;
 	private static double frameRate;
+	private static double lastDrawTime;
+	private static double frameTimeAcc;
 	private static float mouseX, mouseY;
 	public static VBuffers buffers;
 	private static boolean loop;
+	private static int targetFps = 60;
 
 	private static final float Z_NEAR = 1f;
 	private static final float Z_FAR = 50f;
-	private static final int FLOAT = (int) WebGLRenderingContext.FLOAT;
+	private static final int FLOAT = WebGLRenderingContext.FLOAT;
 	private static final Uint8Array CLEAR = new Uint8Array(new double[] {0, 0, 255, 255});
 	private static final Map<String, WebGLTexture> textures = new HashMap<>();
 	private static List<Runnable> eventListeners = new ArrayList<>();
@@ -367,18 +370,23 @@ public class RenderSystem implements RetroGLAccess<String> {
 		l.addEventListener(name, ev, AddEventListenerOptionsUnionType.of(opt));
 	}
 
-	private static void draw(double time) {
+	private static void draw(double now) {
 		if(!loop)return;
-		double now = window.performance.now();
-		double time_since_last = now - lastFrameTime;
-		double target_time_between_frames = 1000 / 30f;
+		double dt = now - lastFrameTime;
+		double target = 1000 / (double) targetFps;
+		lastFrameTime = now;
+		frameTimeAcc += dt;
 
-		if(time_since_last >= target_time_between_frames - 5) {
+		if (frameTimeAcc >= target) {
+			frameTimeAcc = Math.min(frameTimeAcc - target, target);
+
 			withContext(() -> {
 				draw0();
 
-				frameRate = 1000.0 / (now - lastFrameTime);
-				lastFrameTime = now;
+				double drawDt = now - lastDrawTime;
+				lastDrawTime = now;
+				double fps = 1000.0 / drawDt;
+				frameRate = frameRate * 0.9 + fps * 0.1;
 			});
 		}
 
@@ -388,9 +396,9 @@ public class RenderSystem implements RetroGLAccess<String> {
 	private static void draw0() {
 		gl.viewport(0, 0, width, height);
 		gl.clearColor(0, 0, 0, 0);
-		gl.clear((int)WebGLRenderingContext.COLOR_BUFFER_BIT | (int)WebGLRenderingContext.DEPTH_BUFFER_BIT);
+		gl.clear(WebGLRenderingContext.COLOR_BUFFER_BIT | WebGLRenderingContext.DEPTH_BUFFER_BIT);
 		proj = Mat4f.perspective(90, width / (float) height, Z_NEAR, Z_FAR);
-		gl.disable((int) WebGLRenderingContext.DEPTH_TEST);
+		gl.disable(WebGLRenderingContext.DEPTH_TEST);
 		txtCtx.clearRect(0, 0, width, height);
 		txtCtx.save();
 
@@ -525,6 +533,8 @@ public class RenderSystem implements RetroGLAccess<String> {
 		private int pos, tex, col, norm;
 		private int texO, colO, normO;
 		private String shaderV, shaderF;
+		private int filledIndexCount, uploadedVertexBytes;
+		private boolean indexDirty = true;
 
 		public RenderStageBuilder(String shaderV, String shaderF, boolean color, boolean texture, boolean normal, Runnable begin, Runnable end, GlMode glMode) {
 			this.color = color;
@@ -546,20 +556,20 @@ public class RenderSystem implements RetroGLAccess<String> {
 			vertex = gl.createBuffer();
 			index = gl.createBuffer();
 
-			vertexShader = gl.createShader((int) WebGLRenderingContext.VERTEX_SHADER);
+			vertexShader = gl.createShader(WebGLRenderingContext.VERTEX_SHADER);
 
-			fragmentShader = gl.createShader((int) WebGLRenderingContext.FRAGMENT_SHADER);
+			fragmentShader = gl.createShader(WebGLRenderingContext.FRAGMENT_SHADER);
 
 			gl.shaderSource(vertexShader, DomGlobal.atob(Resources.getResource("assets/cpmweb/shaders/" + this.shaderV + ".vert")));
 
 			gl.shaderSource(fragmentShader, DomGlobal.atob(Resources.getResource("assets/cpmweb/shaders/" + this.shaderF + ".frag")));
 
 			gl.compileShader(vertexShader);
-			if(Js.isFalsy(gl.getShaderParameter(vertexShader, (int) WebGLRenderingContext.COMPILE_STATUS)))
+			if(Js.isFalsy(gl.getShaderParameter(vertexShader, WebGLRenderingContext.COMPILE_STATUS)))
 				throw new RuntimeException(gl.getShaderInfoLog(vertexShader));
 
 			gl.compileShader(fragmentShader);
-			if(Js.isFalsy(gl.getShaderParameter(fragmentShader, (int) WebGLRenderingContext.COMPILE_STATUS)))
+			if(Js.isFalsy(gl.getShaderParameter(fragmentShader, WebGLRenderingContext.COMPILE_STATUS)))
 				throw new RuntimeException(gl.getShaderInfoLog(fragmentShader));
 
 			program = gl.createProgram();
@@ -571,9 +581,9 @@ public class RenderSystem implements RetroGLAccess<String> {
 
 			projLoc = gl.getUniformLocation(program, "projectionMatrix");
 
-			gl.bindBuffer((int) WebGLRenderingContext.ARRAY_BUFFER, vertex);
+			gl.bindBuffer(WebGLRenderingContext.ARRAY_BUFFER, vertex);
 
-			gl.bindBuffer((int) WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, index);
+			gl.bindBuffer(WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, index);
 
 			pos = gl.getAttribLocation(program, "position");
 			gl.enableVertexAttribArray(pos);
@@ -620,6 +630,10 @@ public class RenderSystem implements RetroGLAccess<String> {
 		}
 
 		public void pushVertex(double[] data) {
+			if (pointer >= 65532 && pointer % glMode.verts == 0) {
+				draw(); pointerV = 0; pointerI = 0; pointer = 0;
+			}
+
 			if(vertexBuffer.length <= pointerV + data.length) {
 				Float32Array n = new Float32Array(vertexBuffer.length * 2);
 				n.set(vertexBuffer);
@@ -635,12 +649,13 @@ public class RenderSystem implements RetroGLAccess<String> {
 			}
 
 			if(pointer % glMode.verts == 0) {
-				double[] ind = new double[glMode.indexes.length];
-				int off = pointer - pointer % glMode.verts;
-				for (int i = 0; i < glMode.indexes.length; i++) {
-					ind[i] = glMode.indexes[i] + off;
+				if (pointerI >= filledIndexCount) {
+					int off = pointer - pointer % glMode.verts;
+					for (int i = 0; i < glMode.indexes.length; i++)
+						indexBuffer.setAt(pointerI + i, (double)(glMode.indexes[i] + off));
+					filledIndexCount = pointerI + glMode.indexes.length;
+					indexDirty = true;
 				}
-				indexBuffer.set(ind, pointerI);
 				pointerI += glMode.indexes.length;
 			}
 			pointer++;
@@ -649,7 +664,7 @@ public class RenderSystem implements RetroGLAccess<String> {
 		private void setupShader() {
 			if(usingProgram != program) {
 				gl.useProgram(program);
-				gl.bindBuffer((int) WebGLRenderingContext.ARRAY_BUFFER, vertex);
+				gl.bindBuffer(WebGLRenderingContext.ARRAY_BUFFER, vertex);
 				gl.enableVertexAttribArray(pos);
 				gl.vertexAttribPointer(pos, 3, FLOAT, false, entrySize*4, 0);
 				if(texture) {
@@ -681,20 +696,30 @@ public class RenderSystem implements RetroGLAccess<String> {
 		}
 
 		public void draw() {
-			gl.bufferData((int) WebGLRenderingContext.ARRAY_BUFFER, vertexBuffer, (int) WebGLRenderingContext.DYNAMIC_DRAW);
+			if (pointerI == 0) return;
 
-			gl.bindBuffer((int) WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, index);
-			gl.bufferData((int) WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, indexBuffer, (int) WebGLRenderingContext.STATIC_DRAW);
+			gl.bindBuffer(WebGLRenderingContext.ARRAY_BUFFER, vertex);
+			if (uploadedVertexBytes < vertexBuffer.byteLength) {
+				gl.bufferData(WebGLRenderingContext.ARRAY_BUFFER, vertexBuffer.byteLength, WebGLRenderingContext.DYNAMIC_DRAW);
+				uploadedVertexBytes = vertexBuffer.byteLength;
+			}
+			gl.bufferSubData(WebGLRenderingContext.ARRAY_BUFFER, 0, vertexBuffer.subarray(0, pointerV));
 
-			gl.drawElements(glMode.mode, pointerI, (int) WebGLRenderingContext.UNSIGNED_SHORT, 0);
+			gl.bindBuffer(WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, index);
+			if (indexDirty) {
+				gl.bufferData(WebGLRenderingContext.ELEMENT_ARRAY_BUFFER, indexBuffer, WebGLRenderingContext.STATIC_DRAW);
+				indexDirty = false;
+			}
+
+			gl.drawElements(glMode.mode, pointerI, WebGLRenderingContext.UNSIGNED_SHORT, 0);
 		}
 	}
 
 	public static void bindTex(RenderStageBuilder data, String img) {
 		WebGLTexture tex = textures.get(img);
 		if(tex != null) {
-			gl.activeTexture((int) WebGLRenderingContext.TEXTURE0);
-			gl.bindTexture((int) WebGLRenderingContext.TEXTURE_2D, tex);
+			gl.activeTexture(WebGLRenderingContext.TEXTURE0);
+			gl.bindTexture(WebGLRenderingContext.TEXTURE_2D, tex);
 			gl.uniform1i(data.texLoc, 0);
 		} else {
 			System.out.println("texture not found: " + img);
@@ -773,11 +798,11 @@ public class RenderSystem implements RetroGLAccess<String> {
 			true, false, false,
 			//before
 			() -> {
-				gl.disable((int) WebGLRenderingContext.DEPTH_TEST);
+				gl.disable(WebGLRenderingContext.DEPTH_TEST);
 			},
 			//after
 			() -> {
-				gl.enable((int) WebGLRenderingContext.DEPTH_TEST);
+				gl.enable(WebGLRenderingContext.DEPTH_TEST);
 			},
 			//mode
 			LINES).make();
@@ -789,14 +814,14 @@ public class RenderSystem implements RetroGLAccess<String> {
 			true, false, false,
 			//before
 			() -> {
-				gl.enable((int) WebGLRenderingContext.BLEND);
-				gl.blendFunc((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
+				gl.enable(WebGLRenderingContext.BLEND);
+				gl.blendFunc(WebGLRenderingContext.SRC_ALPHA, WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
 				//gl.blendFuncSeparate((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, (int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
 			},
 			//after
 			() -> {
-				gl.disable((int) WebGLRenderingContext.BLEND);
-				gl.blendFuncSeparate((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, (int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ZERO);
+				gl.disable(WebGLRenderingContext.BLEND);
+				gl.blendFuncSeparate(WebGLRenderingContext.SRC_ALPHA, WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, WebGLRenderingContext.ONE, WebGLRenderingContext.ZERO);
 			},
 			//mode
 			QUADS).make();
@@ -805,17 +830,17 @@ public class RenderSystem implements RetroGLAccess<String> {
 			//shaders
 			"texture", "texture",
 			//properties
-			true, true, true,
+			true, true, false,
 			//before
 			() -> {
-				gl.enable((int) WebGLRenderingContext.BLEND);
-				gl.blendFunc((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
+				gl.enable(WebGLRenderingContext.BLEND);
+				gl.blendFunc(WebGLRenderingContext.SRC_ALPHA, WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
 				//gl.blendFuncSeparate((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, (int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA);
 			},
 			//after
 			() -> {
-				gl.disable((int) WebGLRenderingContext.BLEND);
-				gl.blendFuncSeparate((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, (int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ZERO);
+				gl.disable(WebGLRenderingContext.BLEND);
+				gl.blendFuncSeparate(WebGLRenderingContext.SRC_ALPHA, WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, WebGLRenderingContext.ONE, WebGLRenderingContext.ZERO);
 			},
 			//mode
 			QUADS);
@@ -824,17 +849,17 @@ public class RenderSystem implements RetroGLAccess<String> {
 			//shaders
 			"texture", "texture",
 			//properties
-			true, true, true,
+			true, true, false,
 			//before
 			() -> {
-				gl.enable((int) WebGLRenderingContext.BLEND);
-				gl.blendFunc((int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ONE);
+				gl.enable(WebGLRenderingContext.BLEND);
+				gl.blendFunc(WebGLRenderingContext.ONE, WebGLRenderingContext.ONE);
 				//gl.depthMask(true);
 			},
 			//after
 			() -> {
-				gl.disable((int) WebGLRenderingContext.BLEND);
-				gl.blendFuncSeparate((int) WebGLRenderingContext.SRC_ALPHA, (int) WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, (int) WebGLRenderingContext.ONE, (int) WebGLRenderingContext.ZERO);
+				gl.disable(WebGLRenderingContext.BLEND);
+				gl.blendFuncSeparate(WebGLRenderingContext.SRC_ALPHA, WebGLRenderingContext.ONE_MINUS_SRC_ALPHA, WebGLRenderingContext.ONE, WebGLRenderingContext.ZERO);
 			},
 			//mode
 			QUADS);
@@ -890,18 +915,18 @@ public class RenderSystem implements RetroGLAccess<String> {
 	public static void upload(String id, Image img) {
 		WebGLTexture tex = textures.get(id);
 		if(tex != null) {
-			gl.bindTexture((int) WebGLRenderingContext.TEXTURE_2D, tex);
-			gl.texImage2D((int) WebGLRenderingContext.TEXTURE_2D, 0, (int) WebGLRenderingContext.RGBA,
-					1, 1, 0, (int) WebGLRenderingContext.RGBA, (int) WebGLRenderingContext.UNSIGNED_BYTE,
+			gl.bindTexture(WebGLRenderingContext.TEXTURE_2D, tex);
+			gl.texImage2D(WebGLRenderingContext.TEXTURE_2D, 0, WebGLRenderingContext.RGBA,
+					1, 1, 0, WebGLRenderingContext.RGBA, WebGLRenderingContext.UNSIGNED_BYTE,
 					CLEAR);
 
-			gl.texImage2D((int) WebGLRenderingContext.TEXTURE_2D, 0, (int) WebGLRenderingContext.RGBA, img.getWidth(), img.getHeight(), 0,
-					(int) WebGLRenderingContext.RGBA, (int) WebGLRenderingContext.UNSIGNED_BYTE, new Uint8Array(img.getData().buffer));
+			gl.texImage2D(WebGLRenderingContext.TEXTURE_2D, 0, WebGLRenderingContext.RGBA, img.getWidth(), img.getHeight(), 0,
+					WebGLRenderingContext.RGBA, WebGLRenderingContext.UNSIGNED_BYTE, new Uint8Array(img.getData().buffer));
 
-			gl.texParameteri((int) WebGLRenderingContext.TEXTURE_2D, (int) WebGLRenderingContext.TEXTURE_WRAP_S, (int) WebGLRenderingContext.REPEAT);
-			gl.texParameteri((int) WebGLRenderingContext.TEXTURE_2D, (int) WebGLRenderingContext.TEXTURE_WRAP_T, (int) WebGLRenderingContext.REPEAT);
-			gl.texParameteri((int) WebGLRenderingContext.TEXTURE_2D, (int) WebGLRenderingContext.TEXTURE_MIN_FILTER, (int) WebGLRenderingContext.NEAREST);
-			gl.texParameteri((int) WebGLRenderingContext.TEXTURE_2D, (int) WebGLRenderingContext.TEXTURE_MAG_FILTER, (int) WebGLRenderingContext.NEAREST);
+			gl.texParameteri(WebGLRenderingContext.TEXTURE_2D, WebGLRenderingContext.TEXTURE_WRAP_S, WebGLRenderingContext.REPEAT);
+			gl.texParameteri(WebGLRenderingContext.TEXTURE_2D, WebGLRenderingContext.TEXTURE_WRAP_T, WebGLRenderingContext.REPEAT);
+			gl.texParameteri(WebGLRenderingContext.TEXTURE_2D, WebGLRenderingContext.TEXTURE_MIN_FILTER, WebGLRenderingContext.NEAREST);
+			gl.texParameteri(WebGLRenderingContext.TEXTURE_2D, WebGLRenderingContext.TEXTURE_MAG_FILTER, WebGLRenderingContext.NEAREST);
 		}
 	}
 
@@ -1071,19 +1096,19 @@ public class RenderSystem implements RetroGLAccess<String> {
 	public static void setProj3d(boolean proj3d) {
 		RenderSystem.proj3d = proj3d;
 		if(proj3d) {
-			gl.enable((int) WebGLRenderingContext.DEPTH_TEST);
-			gl.depthFunc((int) WebGLRenderingContext.LEQUAL);
+			gl.enable(WebGLRenderingContext.DEPTH_TEST);
+			gl.depthFunc(WebGLRenderingContext.LEQUAL);
 		} else {
-			gl.disable((int) WebGLRenderingContext.DEPTH_TEST);
+			gl.disable(WebGLRenderingContext.DEPTH_TEST);
 		}
 	}
 
 	public static void enableScissor() {
-		gl.enable((int) WebGLRenderingContext.SCISSOR_TEST);
+		gl.enable(WebGLRenderingContext.SCISSOR_TEST);
 	}
 
 	public static void disableScissor() {
-		gl.disable((int) WebGLRenderingContext.SCISSOR_TEST);
+		gl.disable(WebGLRenderingContext.SCISSOR_TEST);
 	}
 
 	public static boolean isKeyDown(int key) {
@@ -1145,7 +1170,7 @@ public class RenderSystem implements RetroGLAccess<String> {
 		return withContext(() -> {
 			draw0();
 			Uint8Array buffer = new Uint8Array(width * height * 4);
-			gl.readPixels(displayRatio * box.x, RenderSystem.height - height - displayRatio * box.y, width, height, (int) WebGLRenderingContext.RGBA, (int) WebGLRenderingContext.UNSIGNED_BYTE, buffer);
+			gl.readPixels(displayRatio * box.x, RenderSystem.height - height - displayRatio * box.y, width, height, WebGLRenderingContext.RGBA, WebGLRenderingContext.UNSIGNED_BYTE, buffer);
 			Image img = new Image(width, height);
 			for(int y = 0;y<height;y++) {
 				for(int x = 0;x<width;x++) {

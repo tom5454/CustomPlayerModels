@@ -27,8 +27,8 @@ public class ParameterDetails {
 
 	public static void parse(IOHelper block, AnimLoaderState state) throws IOException {
 		ParameterDetails params = new ParameterDetails();
-		params.syncDefault = block.readByteArray();
-		params.localDefault = block.readByteArray();
+		params.syncDefault = block.readByteArray(256);
+		params.localDefault = block.readByteArray(256);
 		state.setParameters(params);
 	}
 

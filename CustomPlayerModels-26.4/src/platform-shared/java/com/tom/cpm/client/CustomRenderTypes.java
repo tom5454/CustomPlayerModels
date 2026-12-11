@@ -1,9 +1,10 @@
 package com.tom.cpm.client;
 
 import java.util.function.Function;
-import java.util.function.Supplier;
 
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.EntityRenderPipelineVariant;
+import net.minecraft.client.renderer.pipeline.variant.LineRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -11,7 +12,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
@@ -19,30 +19,36 @@ import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 
 public class CustomRenderTypes {
 
-	public static final Supplier<RenderPipeline> EYES = Platform.registerPipeline(() -> {
-		return RenderPipeline.builder(RenderPipelines.ENTITY_NO_LIGHTMAP_SNIPPET, RenderPipelines.EYES_SNIPPET)
-				.withLocation(Identifier.tryBuild("cpm", "pipeline/eyes"))
-				.withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
-				.withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-				.build();
-	});
+	public static final LineRenderPipelineVariant TRANSLUCENT_ALWAYS = new LineRenderPipelineVariant(
+			"translucent_no_depth_write", new ColorTargetState(BlendFunction.TRANSLUCENT), new DepthStencilState(CompareOp.ALWAYS_PASS, false), true
+			);
 
-	public static final Supplier<RenderPipeline> LINES = Platform.registerPipeline(() -> {
-		return RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-				.withLocation(Identifier.tryBuild("cpm", "pipeline/lines"))
-				.withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
-				.withColorTargetState(ColorTargetState.DEFAULT)
-				.build();
-	});
+	public static final RenderType LINES_NO_DEPTH = RenderType.create(
+			"cpm:lines_no_depth",
+			RenderSetup.nonOitBuilder(RenderPipelines.lines(new RenderPipelines.LinesParameters(TRANSLUCENT_ALWAYS, null)))
+			.setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+			.createRenderSetup()
+			);
 
-	private static final RenderType LINES_NO_DEPTH = RenderType.create("cpm:lines_no_depth",
-			RenderSetup.builder(LINES.get()).setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
-			.createRenderSetup());
+	public static final EntityRenderPipelineVariant EYES = new EntityRenderPipelineVariant(
+			"eyes",
+			new ColorTargetState(BlendFunction.TRANSLUCENT),
+			new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false),
+			EntityRenderPipelineVariant.Lighting.NONE,
+			true,
+			false,
+			true,
+			true,
+			false,
+			true,
+			false,
+			false,
+			true
+			);
 
 	private static final Function<Identifier, RenderType> GLOWING_EYES = Util.memoize(identifier -> {
-		final RenderSetup renderSetup9 = RenderSetup.builder(EYES.get())
+		final RenderSetup renderSetup9 = RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(EYES, stage)))
 				.withTexture("Sampler0", identifier)
-				.setOitPipelines(RenderPipelines.OIT_EYES)
 				.sortOnUpload()
 				.createRenderSetup();
 		return RenderType.create("eyes", renderSetup9);
@@ -51,7 +57,6 @@ public class CustomRenderTypes {
 	public static final RenderType ENTITY_COLOR = RenderTypes.entityTranslucent(Identifier.parse("cpm:textures/white.png"));
 
 	public static final RenderType ENTITY_COLOR_EYES = glowingEyes(Identifier.parse("cpm:textures/white.png"));
-
 
 	public static RenderType entityColorTranslucent() {
 		return ENTITY_COLOR;

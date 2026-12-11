@@ -3,24 +3,24 @@ package com.tom.cpm.client;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3x2f;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.util.Mth;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 public class GuiRenderStates {
 	public record Colored4RectangleRenderState(
-			RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
+			GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
 			int x0, int y0, int x1, int y1,
 			ScreenRectangle bounds,
 			int topLeft, int topRight, int bottomLeft, int bottomRight, @Nullable ScreenRectangle scissorArea
 			) implements GuiElementRenderState {
 
 		public Colored4RectangleRenderState(
-				RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
+				GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
 				int x0, int y0,int x1, int y1,
 				int topLeft, int topRight, int bottomLeft, int bottomRight, @Nullable ScreenRectangle scissorArea
 				) {
@@ -39,11 +39,11 @@ public class GuiRenderStates {
 	}
 
 	public record ColoredRectangleFRenderState(
-			RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, float x0, float y0, float x1, float y1, ScreenRectangle bounds,
+			GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, float x0, float y0, float x1, float y1, ScreenRectangle bounds,
 			int color, @Nullable ScreenRectangle scissorArea
 			) implements GuiElementRenderState {
 
-		public ColoredRectangleFRenderState(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
+		public ColoredRectangleFRenderState(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose,
 				float x0, float y0, float x1, float y1,
 				int color, @Nullable ScreenRectangle scissorArea) {
 			this(pipeline, textureSetup, pose, x0, y0, x1, y1,

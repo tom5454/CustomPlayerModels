@@ -21,12 +21,9 @@ import net.minecraftforge.fml.ExtensionPoint;
 import net.minecraftforge.fml.ModLoadingContext;
 
 import com.tom.cpl.tag.AllTagManagers;
-import com.tom.cpm.CustomPlayerModels;
 import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.config.ModConfig;
-import com.tom.cpm.shared.config.Player;
 import com.tom.cpm.shared.editor.gui.EditorGui;
-import com.tom.cpm.shared.gui.GestureGui;
 import com.tom.cpm.shared.gui.SettingsGui;
 
 public class CustomPlayerModelsClient extends ClientBase {
@@ -35,7 +32,7 @@ public class CustomPlayerModelsClient extends ClientBase {
 	public void init() {
 		init0();
 		MinecraftForge.EVENT_BUS.register(this);
-		KeyBindings.init();
+		CPMKeyBindings.init();
 		init1();
 		ModLoadingContext.get().registerExtensionPoint(ExtensionPoint.CONFIGGUIFACTORY, () -> (mc, scr) -> new GuiImpl(SettingsGui::new, scr));
 	}
@@ -72,23 +69,11 @@ public class CustomPlayerModelsClient extends ClientBase {
 
 	@SubscribeEvent
 	public void clientTick(ClientTickEvent evt) {
-		if(evt.phase == Phase.START && !minecraft.isPaused()) {
-			mc.getPlayerRenderManager().getAnimationEngine().tick();
+		if (evt.phase == Phase.START) {
+			mc.preTick(minecraft.isPaused());
+		} else {
+			mc.postTick(minecraft.isPaused());
 		}
-		if (minecraft.player == null || evt.phase == Phase.START)
-			return;
-
-		if(KeyBindings.gestureMenuBinding.consumeClick()) {
-			Minecraft.getInstance().setScreen(new GuiImpl(GestureGui::new, null));
-		}
-
-		if(KeyBindings.renderToggleBinding.consumeClick()) {
-			Player.setEnableRendering(!Player.isEnableRendering());
-		}
-
-		mc.getPlayerRenderManager().getAnimationEngine().updateKeys(KeyBindings.quickAccess);
-
-		CustomPlayerModels.api.clientApi().tickListeners(minecraft.isPaused());
 	}
 
 	@SubscribeEvent

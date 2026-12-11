@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.tom.cpl.gui.IKeybind;
+import com.tom.cpm.shared.KeyBindings;
 import com.tom.cpm.shared.MinecraftClientAccess;
 
 public class KeybindText implements IText {
@@ -21,7 +22,7 @@ public class KeybindText implements IText {
 		}
 		if(MinecraftClientAccess.get() != null) {
 			IKeybind rtkb = null;
-			for(IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
+			for(IKeybind kb : KeyBindings.allKeybinds) {
 				if(kb.getName().startsWith(fallback)) {
 					rtkb = kb;
 				}
@@ -37,7 +38,7 @@ public class KeybindText implements IText {
 	@Override
 	public String toString(I18n gui) {
 		IKeybind rtkb = null;
-		for(IKeybind kb : MinecraftClientAccess.get().getKeybinds()) {
+		for(IKeybind kb : KeyBindings.allKeybinds) {
 			if(kb.getName().startsWith(fallback)) {
 				rtkb = kb;
 			}

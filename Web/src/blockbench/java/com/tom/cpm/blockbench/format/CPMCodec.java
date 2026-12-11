@@ -26,7 +26,6 @@ import com.tom.cpm.blockbench.proxy.Property.Clazz;
 import com.tom.cpm.blockbench.proxy.Property.Type;
 import com.tom.cpm.blockbench.proxy.VueComponent;
 import com.tom.cpm.shared.MinecraftObjectHolder;
-import com.tom.cpm.web.client.WebMC;
 import com.tom.cpm.web.client.util.I18n;
 
 import javaemul.internal.annotations.DoNotAutobox;
@@ -86,7 +85,6 @@ public class CPMCodec {
 		cm.setMethod("create", ProjectGenerator::newProject);
 		cm.setMethod("openembed", EmbeddedEditorHandler::open);
 		cm.setMethod("open", ProjectConvert::open);
-		cm.data.set("platform", WebMC.platform);
 		ctr.format_page.component = cm;
 
 		AnimatorChannel visCh = new AnimatorChannel();

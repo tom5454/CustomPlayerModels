@@ -3,8 +3,11 @@ package com.tom.cpm.shared.parts;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
+import com.tom.cpm.shared.config.ConfigKeys;
 import com.tom.cpm.shared.definition.ModelDefinition;
+import com.tom.cpm.shared.definition.SafetyException.BlockReason;
 import com.tom.cpm.shared.io.IOHelper;
 import com.tom.cpm.shared.model.Cube;
 import com.tom.cpm.shared.model.RenderedCube;
@@ -15,6 +18,7 @@ public class ModelPartCubes implements IModelPart, IResolvedModelPart {
 
 	public ModelPartCubes(IOHelper is, ModelDefinition def) throws IOException {
 		int count = is.readVarInt();
+		def.check(ConfigKeys.MAX_CUBE_COUNT, count, BlockReason.TOO_MANY_CUBES);
 		cubes = new ArrayList<>(count);
 		for (int i = 0; i < count; i++) {
 			Cube c = Cube.loadDefinitionCubeV2(is);
@@ -28,9 +32,9 @@ public class ModelPartCubes implements IModelPart, IResolvedModelPart {
 	}
 
 	@Override
-	public IResolvedModelPart resolve() throws IOException {
+	public CompletableFuture<IResolvedModelPart> resolve() {
 		rc = Cube.resolveCubesV2(cubes);
-		return this;
+		return CompletableFuture.completedFuture(this);
 	}
 
 	@Override

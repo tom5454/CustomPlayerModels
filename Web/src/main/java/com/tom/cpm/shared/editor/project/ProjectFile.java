@@ -1,11 +1,9 @@
 package com.tom.cpm.shared.editor.project;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -26,11 +24,10 @@ import com.tom.cpm.web.client.util.JSZip.ZipWriteProperties;
 
 import elemental2.core.JsObject;
 import elemental2.dom.Blob;
-import elemental2.dom.FileReader;
 import elemental2.promise.Promise;
 import jsinterop.base.Js;
 
-public class ProjectFile implements IProject {
+public class ProjectFile {
 	private Entry root;
 
 	public ProjectFile() {
@@ -49,7 +46,6 @@ public class ProjectFile implements IProject {
 		return true;
 	}
 
-	@Override
 	public byte[] getEntry(String path) {
 		Entry e = root;
 		for(String nm : path.split("/")) {
@@ -59,7 +55,6 @@ public class ProjectFile implements IProject {
 		return e.data;
 	}
 
-	@Override
 	public List<String> listEntires(String path) {
 		Entry e = root;
 		for(String nm : path.split("/")) {
@@ -141,17 +136,8 @@ public class ProjectFile implements IProject {
 
 	public CompletableFuture<Void> save(File file) {
 		CompletableFuture<Void> cf = new CompletableFuture<>();
-		save().then(blob -> {
-			FileReader reader = new FileReader();
-			reader.readAsDataURL(blob);
-			reader.onloadend = e -> {
-				String base64data = reader.result.asString();
-				String dt = base64data.substring(base64data.indexOf(',') + 1);
-				Java.promiseToCf(FS.setContent(file.getAbsolutePath(), dt), cf);
-				return null;
-			};
-			return null;
-		});
+		Promise<Void> sv = save().then(b -> Java.blobToBase64(b)).then(dt -> FS.setContent(file.getAbsolutePath(), dt));
+		Java.promiseToCf(sv, cf);
 		return cf;
 	}
 
@@ -171,24 +157,6 @@ public class ProjectFile implements IProject {
 			}
 		}
 		return zip.generateAsync(ZipWriteProperties.make());
-	}
-
-	@Override
-	public InputStream getAsStream(String path) throws IOException {
-		byte[] dt = getEntry(path);
-		if(dt == null)throw new FileNotFoundException();
-		return new BAIS(dt);
-	}
-
-	public static class BAIS extends ByteArrayInputStream {
-
-		public BAIS(byte[] buf) {
-			super(buf);
-		}
-
-		public byte[] getBuf() {
-			return buf;
-		}
 	}
 
 	private static class Entry {

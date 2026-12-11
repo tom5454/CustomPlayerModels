@@ -25,7 +25,6 @@ import com.mojang.blaze3d.platform.TextureUtil;
 import com.tom.cpl.block.BiomeHandler;
 import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.IGui;
-import com.tom.cpl.gui.IKeybind;
 import com.tom.cpl.render.RenderTypeBuilder;
 import com.tom.cpl.tag.AllTagManagers;
 import com.tom.cpl.util.DynamicTexture.ITexture;
@@ -169,11 +168,6 @@ public class MinecraftObject implements MinecraftClientAccess {
 	@Override
 	public Object getCurrentPlayerIDObject() {
 		return PlayerProfile.getPlayerProfile(mc.player);
-	}
-
-	@Override
-	public List<IKeybind> getKeybinds() {
-		return KeyBindings.kbs;
 	}
 
 	@Override

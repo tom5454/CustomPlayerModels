@@ -10,35 +10,35 @@ import com.tom.cpm.shared.model.RootModelElement;
 import com.tom.cpm.shared.model.RootModelType;
 
 @Deprecated
-public class ModelPartRoot implements IModelPart, IResolvedModelPart {
+public class ModelPartRoot implements IModelPart.Resolved {
 	private int id;
 	private RootModelType type;
+	@Deprecated
 	public ModelPartRoot(IOHelper din, ModelDefinition def) throws IOException {
 		id = din.readVarInt();
 		type = din.readEnum(RootModelType.VALUES);
 	}
 
+	@Deprecated
 	public ModelPartRoot(int id, RootModelType type) {
 		this.id = id;
 		this.type = type;
 	}
 
-	@Override
-	public IResolvedModelPart resolve() throws IOException {
-		return this;
-	}
-
+	@Deprecated
 	@Override
 	public void write(IOHelper dout) throws IOException {
 		dout.writeVarInt(id);
 		dout.writeEnum(type);
 	}
 
+	@Deprecated
 	@Override
 	public ModelPartType getType() {
 		return ModelPartType.MODEL_ROOT;
 	}
 
+	@Deprecated
 	@Override
 	public void apply(ModelDefinition def) {
 		RootModelElement elem = def.getModelElementFor(PlayerModelParts.CUSTOM_PART).get();
@@ -58,6 +58,7 @@ public class ModelPartRoot implements IModelPart, IResolvedModelPart {
 		}
 	}
 
+	@Deprecated
 	@Override
 	public String toString() {
 		return "Root: " + type + " " + id;

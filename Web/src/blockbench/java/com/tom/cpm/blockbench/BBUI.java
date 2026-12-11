@@ -6,6 +6,7 @@ import com.tom.cpl.gui.Frame;
 import com.tom.cpl.gui.UI;
 import com.tom.cpl.gui.elements.PopupPanel;
 import com.tom.cpm.blockbench.proxy.Dialog;
+import com.tom.cpm.blockbench.proxy.VueComponent;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.util.ErrorLog;
 import com.tom.cpm.shared.util.ErrorLog.LogLevel;
@@ -24,7 +25,8 @@ public class BBUI implements UI {
 		Dialog.DialogProperties dctr = new Dialog.DialogProperties();
 		dctr.id = "ui_msg";
 		dctr.title = title;
-		dctr.lines = new String[] {"<p>" + text.replace("\\", "<br>") + "</p>"};
+		dctr.component = new VueComponent();
+		dctr.component.template = "<p>" + text.replace("\\", "<br>") + "</p>";
 		dctr.singleButton = true;
 		dctr.buttons = new String[] {closeBtn};
 		new Dialog(dctr).show();
@@ -52,7 +54,8 @@ public class BBUI implements UI {
 		Dialog.DialogProperties dctr = new Dialog.DialogProperties();
 		dctr.id = "ui_confirm";
 		dctr.title = title;
-		dctr.lines = new String[] {"<p>" + msg.replace("\\", "<br>") + "</p>"};
+		dctr.component = new VueComponent();
+		dctr.component.template = "<p>" + msg.replace("\\", "<br>") + "</p>";
 		dctr.buttons = new String[] {okTxt, cancelTxt};
 		dctr.onConfirm = e -> {
 			ok.run();

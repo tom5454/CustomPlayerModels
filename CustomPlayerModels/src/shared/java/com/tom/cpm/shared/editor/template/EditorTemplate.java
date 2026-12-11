@@ -8,13 +8,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 import com.tom.cpl.gui.IGui;
 import com.tom.cpl.gui.elements.Tooltip;
+import com.tom.cpl.util.Util;
 import com.tom.cpm.shared.MinecraftClientAccess;
 import com.tom.cpm.shared.config.ResourceLoader.ResourceEncoding;
 import com.tom.cpm.shared.definition.Link;
+import com.tom.cpm.shared.definition.Link.ResolvedLink;
 import com.tom.cpm.shared.editor.ETextures;
 import com.tom.cpm.shared.editor.Editor;
 import com.tom.cpm.shared.editor.EditorTexture;
@@ -87,18 +90,31 @@ public class EditorTemplate extends Template implements TreeElement {
 		arg.loadTemplate((T) value);
 	}
 
-	public static EditorTemplate load(Editor editor, JsonMap data) throws IOException {
-		Link link = new Link(data.getString("link"));
-		try (InputStreamReader rd = new InputStreamReader(MinecraftClientAccess.get().getDefinitionLoader().load(link, ResourceEncoding.NO_ENCODING, null))) {
-			return new EditorTemplate(editor, link, rd, data.getMap("data"));
-		}
+	@SuppressWarnings("unchecked")
+	private static CompletableFuture<ResolvedLink> getLink(Link link) {
+		return MinecraftClientAccess.get().getDefinitionLoader().load(link, ResourceEncoding.NO_ENCODING, null);
 	}
 
-	public static EditorTemplate create(Editor editor, String linkIn) throws IOException {
+	public static CompletableFuture<EditorTemplate> load(Editor editor, JsonMap data) {
+		Link link = new Link(data.getString("link"));
+		return getLink(link).thenCompose(lnk -> {
+			try (InputStreamReader rd = new InputStreamReader(lnk.getData())) {
+				return CompletableFuture.completedFuture(new EditorTemplate(editor, link, rd, data.getMap("data")));
+			} catch (Exception e) {
+				return Util.exceptionally(e);
+			}
+		});
+	}
+
+	public static CompletableFuture<EditorTemplate> create(Editor editor, String linkIn) {
 		Link link = new Link(linkIn);
-		try (InputStreamReader rd = new InputStreamReader(MinecraftClientAccess.get().getDefinitionLoader().load(link, ResourceEncoding.NO_ENCODING, null))) {
-			return new EditorTemplate(editor, link, rd, new JsonMapImpl());
-		}
+		return getLink(link).thenCompose(lnk -> {
+			try (InputStreamReader rd = new InputStreamReader(lnk.getData())) {
+				return CompletableFuture.completedFuture(new EditorTemplate(editor, link, rd, new JsonMapImpl()));
+			} catch (Exception e) {
+				return Util.exceptionally(e);
+			}
+		});
 	}
 
 	@Override

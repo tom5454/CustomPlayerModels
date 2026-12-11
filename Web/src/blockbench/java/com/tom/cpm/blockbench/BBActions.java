@@ -35,6 +35,7 @@ import com.tom.cpm.blockbench.proxy.Undo;
 import com.tom.cpm.blockbench.proxy.Undo.UndoData;
 import com.tom.cpm.blockbench.proxy.Vectors.JsVec2;
 import com.tom.cpm.blockbench.proxy.Vectors.JsVec3;
+import com.tom.cpm.blockbench.proxy.VueComponent;
 import com.tom.cpm.blockbench.proxy.jq.JQueryNode;
 import com.tom.cpm.blockbench.proxy.jq.JQueryNode.SpectrumInit;
 import com.tom.cpm.blockbench.util.ConditionUtil;
@@ -211,7 +212,7 @@ public class BBActions {
 				Dialog.DialogProperties dctr = new Dialog.DialogProperties();
 				dctr.id = "cpm_pick_color";
 				dctr.title = I18n.get("label.cpm.changeColor");
-				dctr.lines = new String[] {"<p>" + I18n.formatBr("tooltip.cpm.recolor.colorbtn") + "<br><input type='text' id='cpm_recolor_picker' /></p>"};
+				dctr.component = VueComponent.create("color_picker");
 				dctr.singleButton = true;
 				dctr.buttons = new String[] {I18n.get("button.cpm.ok"), I18n.get("button.cpm.cancel")};
 				int[] newColor = new int[] {-1};
