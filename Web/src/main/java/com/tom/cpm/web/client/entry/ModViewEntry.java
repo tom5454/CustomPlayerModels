@@ -4,6 +4,8 @@ import com.google.gwt.core.client.EntryPoint;
 
 import com.tom.cpm.web.client.CPMWebInterface;
 import com.tom.cpm.web.client.CPMWebInterface.WebEntry;
+import com.tom.cpm.web.client.FS;
+import com.tom.cpm.web.client.LocalStorageFS;
 import com.tom.cpm.web.client.render.GuiImpl;
 import com.tom.cpm.web.client.render.modview.ModViewGui;
 
@@ -13,6 +15,7 @@ public class ModViewEntry implements EntryPoint, WebEntry {
 
 	@Override
 	public void onModuleLoad() {
+		FS.setImpl(new LocalStorageFS(DomGlobal.window));
 		CPMWebInterface.init(this);
 	}
 

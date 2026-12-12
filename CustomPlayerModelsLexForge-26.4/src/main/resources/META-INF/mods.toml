@@ -50,6 +50,6 @@ Customize your minecraft avatar!
 [[dependencies.cpm]]
     modId="minecraft"
     mandatory=true
-    versionRange="[26.3,26.4)"
+    versionRange="[26.4,27.0)"
     ordering="NONE"
     side="BOTH"

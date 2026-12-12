@@ -47,8 +47,11 @@ public class CustomRenderTypes {
 			);
 
 	private static final Function<Identifier, RenderType> GLOWING_EYES = Util.memoize(identifier -> {
-		final RenderSetup renderSetup9 = RenderSetup.builder(stage -> RenderPipelines.entity(new RenderPipelines.EntityParameters(EYES, stage)))
-				.withTexture("Sampler0", identifier)
+		final RenderSetup renderSetup9 = RenderSetup.builder(stage -> {
+			var pipeline = RenderPipelines.entity(new RenderPipelines.EntityParameters(EYES, stage));
+			if (CustomPlayerModelsClient.irisLoaded)IrisPipelineSetup.setupEyes(pipeline, stage);
+			return pipeline;
+		}).withTexture("Sampler0", identifier)
 				.sortOnUpload()
 				.createRenderSetup();
 		return RenderType.create("eyes", renderSetup9);

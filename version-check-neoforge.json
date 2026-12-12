@@ -19,7 +19,7 @@
     "26.2-latest": "0.6.28a",
     "26.1.2-latest": "0.6.28a",
     "26.3-latest": "0.6.28a",
-    "26.4-latest": "0.6.28a"
+    "26.4-latest": "0.6.28b"
   },
   "1.20.2": {
     "0.0.0": "1.20.1-forge",
@@ -264,7 +264,9 @@
     "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
   },
   "26.4": {
-    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5"
+    "0.0.0": "26.3-neoforge",
+    "0.6.28a": "26.4 port\r\nUpdate simplified chinese translation (#1000)\r\nGesture Gui now always defaults to H on every version\r\nFixed iris compat not loading on NeoForge (Closes #1032)\r\nFixed jittery vanilla animations in the editor on some versions\r\nFixed models not loading occasionally due to an error in the config handler (Closes #1003)\r\nFixed crashes with corrupted models or malformed packets\r\nFixed forge 26.3 version (Closes #1033)\r\nFixed clear texture not working in the editor in some cases\r\nCleaned up model loading logic\r\nAdded NilLoader support on 1.2.5 for simpler installation\r\nAdded api support on 1.2.5",
+    "0.6.28b": "Fixed incorrect Minecraft versions requirement (Closes #1047)\r\nFixed iris breaking the glowing eyes effect"
   },
   "homepage": "https://www.curseforge.com/minecraft/mc-mods/custom-player-models"
 }

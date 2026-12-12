@@ -63,7 +63,6 @@ public abstract class ClientBase {
 		netHandler.setGetNet(c -> ((LocalPlayer)c).connection);
 		netHandler.setDisplayText(t -> Minecraft.getInstance().player.sendSystemMessage(t.remap()));
 		netHandler.setGetPlayerAnimGetters(new PlayerAnimUpdater());
-		if (irisLoaded)IrisPipelineSetup.setup();
 	}
 
 	public static void apiInit() {

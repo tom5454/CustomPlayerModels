@@ -49,12 +49,10 @@ public class MainWrapper {
 				a.add("cpm.cdnEndpoint=https://cdn-cpmmodels.tom5454.com/content");
 			}
 			a.add("-setProperty");
+			a.add("cpm.webApiEndpoint=https://tom5454.com/cpm/api");
 			if(mode.equals("Blockbench")) {
-				a.add("cpm.webApiEndpoint=https://tom5454.com/cpm/api");
 				a.add("-setProperty");
 				a.add("cpm.pluginId=cpm_plugin");
-			} else {
-				a.add("cpm.webApiEndpoint=/cpm/api");
 			}
 			a.add("com.tom.cpm.CPM" + mode);
 		} else {
