@@ -22,6 +22,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelPart;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.device.GpuDevice;
 
 import com.tom.cpl.block.BiomeHandler;
 import com.tom.cpl.gui.Frame;
@@ -103,14 +106,21 @@ public class MinecraftObject implements MinecraftClientAccess {
 
 		@Override
 		public void load(Image texture) {
-			if (loc != null) {
-				mc.getTextureManager().release(loc);
-			}
+			if (loc == null || dynTex.texture().getWidth(0) != texture.getWidth() || dynTex.texture().getHeight(0) != texture.getHeight()) {
+				free();
 
-			int id = ID++;
-			dynTex = TextureResources.from2dImage(() -> "CPM Dynamic Texture #" + id, NativeImageIO.createFromBufferedImage(texture));
-			loc = Identifier.fromNamespaceAndPath("cpm", "dyn_" + id);
-			mc.getTextureManager().registerProvider(loc, new ExternalTextureProvider(this.dynTex));
+				int id = ID++;
+				try (NativeImage img = NativeImageIO.createFromBufferedImage(texture)) {
+					dynTex = TextureResources.from2dImage(() -> "CPM Dynamic Texture #" + id, img);
+				}
+				loc = Identifier.fromNamespaceAndPath("cpm", "dyn_" + id);
+				mc.getTextureManager().registerProvider(loc, new ExternalTextureProvider(this.dynTex));
+			} else {
+				try (NativeImage img = NativeImageIO.createFromBufferedImage(texture)) {
+					GpuDevice device = RenderSystem.getDevice();
+					img.writeToGpuTexture(device.createCommandEncoder(), dynTex.texture());
+				}
+			}
 		}
 
 		public static Identifier getBoundLoc() {
@@ -119,8 +129,12 @@ public class MinecraftObject implements MinecraftClientAccess {
 
 		@Override
 		public void free() {
-			if (loc != null)
+			if (loc != null) {
 				mc.getTextureManager().release(loc);
+				dynTex.close();
+				dynTex = null;
+				loc = null;
+			}
 		}
 	}
 
