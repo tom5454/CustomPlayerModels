@@ -12,7 +12,6 @@ import net.minecraftforge.event.entity.living.LivingEvent.LivingJumpEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent.PlayerRespawnEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
 import com.mojang.brigadier.CommandDispatcher;
@@ -29,13 +28,11 @@ public class ServerHandler extends ServerHandlerBase {
 		netHandler.setExecutor(ServerLifecycleHooks::getCurrentServer);
 	}
 
-	@SubscribeEvent
-	public void onPlayerJoin(PlayerLoggedInEvent evt) {
+	private void onPlayerJoin(PlayerLoggedInEvent evt) {
 		netHandler.onJoin((ServerPlayer) evt.getEntity());
 	}
 
-	@SubscribeEvent
-	public void onTrackingStart(PlayerEvent.StartTracking evt) {
+	private void onTrackingStart(PlayerEvent.StartTracking evt) {
 		ServerGamePacketListenerImpl handler = ((ServerPlayer)evt.getEntity()).connection;
 		NetH h = (NetH) handler;
 		if(h.cpm$hasMod()) {
@@ -45,28 +42,33 @@ public class ServerHandler extends ServerHandlerBase {
 		}
 	}
 
-	@SubscribeEvent
-	public void registerCommands(RegisterCommandsEvent evt) {
+	private void registerCommands(RegisterCommandsEvent evt) {
 		CommandDispatcher<CommandSourceStack> d = evt.getDispatcher();
 		new Command(d, false);
 	}
 
-	@SubscribeEvent
-	public void onRespawn(PlayerRespawnEvent evt) {
+	private void onRespawn(PlayerRespawnEvent evt) {
 		if(!evt.isEndConquered()) {
 			netHandler.onRespawn((ServerPlayer) evt.getEntity());
 		}
 	}
 
-	@SubscribeEvent
-	public void onTick(ServerTickEvent.Post evt) {
+	private void onTick(ServerTickEvent.Post evt) {
 		netHandler.tick();
 	}
 
-	@SubscribeEvent
-	public void onJump(LivingJumpEvent evt) {
+	private void onJump(LivingJumpEvent evt) {
 		if(evt.getEntity() instanceof ServerPlayer) {
 			netHandler.onJump((ServerPlayer) evt.getEntity());
 		}
+	}
+
+	public void register() {
+		PlayerLoggedInEvent.BUS.addListener(this::onPlayerJoin);
+		PlayerEvent.StartTracking.BUS.addListener(this::onTrackingStart);
+		RegisterCommandsEvent.BUS.addListener(this::registerCommands);
+		PlayerRespawnEvent.BUS.addListener(this::onRespawn);
+		ServerTickEvent.Post.BUS.addListener(this::onTick);
+		LivingJumpEvent.BUS.addListener(this::onJump);
 	}
 }

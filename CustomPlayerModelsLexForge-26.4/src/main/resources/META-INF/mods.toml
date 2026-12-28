@@ -41,7 +41,7 @@ Customize your minecraft avatar!
     # Does this dependency have to exist - if not, ordering below must be specified
     mandatory=true #mandatory
     # The version range of the dependency
-    versionRange="[65.0.0,)" #mandatory
+    versionRange="[68.0.0,)" #mandatory
     # An ordering relationship for the dependency - BEFORE or AFTER required if the relationship is not mandatory
     ordering="NONE"
     # Side this dependency is applied on - BOTH, CLIENT or SERVER
@@ -50,6 +50,6 @@ Customize your minecraft avatar!
 [[dependencies.cpm]]
     modId="minecraft"
     mandatory=true
-    versionRange="[26.4,27.0)"
+    versionRange="[26.4.1,27.0)"
     ordering="NONE"
     side="BOTH"

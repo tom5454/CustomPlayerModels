@@ -4,10 +4,8 @@ import java.io.File;
 import java.util.Collections;
 import java.util.EnumSet;
 
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.VersionChecker;
 import net.minecraftforge.fml.common.Mod;
@@ -43,16 +41,17 @@ public class CustomPlayerModels extends CommonBase {
 			CustomPlayerModelsClient.INSTANCE.preInit(ctx);
 		}
 
-		MinecraftForge.EVENT_BUS.register(this);
+		ServerStartingEvent.BUS.addListener(this::onStart);
+		ServerStoppingEvent.BUS.addListener(this::onStop);
 	}
 
 	private void doClientStuff(final FMLClientSetupEvent event) {
 		CustomPlayerModelsClient.INSTANCE.init();
 	}
 
-	public void setup(FMLCommonSetupEvent evt) {
+	private void setup(FMLCommonSetupEvent evt) {
 		cfg = new ModConfigFile(new File(FMLPaths.CONFIGDIR.get().toFile(), "cpm.json"));
-		MinecraftForge.EVENT_BUS.register(new ServerHandler());
+		new ServerHandler().register();
 		LOG.info("Customizable Player Models Initialized");
 	}
 
@@ -69,13 +68,11 @@ public class CustomPlayerModels extends CommonBase {
 		}
 	}
 
-	@SubscribeEvent
-	public void onStart(ServerStartingEvent e) {
+	private void onStart(ServerStartingEvent e) {
 		MinecraftObjectHolder.setServerObject(new MinecraftServerObject(e.getServer()));
 	}
 
-	@SubscribeEvent
-	public void onStop(ServerStoppingEvent e) {
+	private void onStop(ServerStoppingEvent e) {
 		ModConfig.getWorldConfig().save();
 		MinecraftObjectHolder.setServerObject(null);
 	}

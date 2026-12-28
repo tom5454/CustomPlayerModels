@@ -1,6 +1,7 @@
 package com.tom.cpm.client;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
@@ -20,11 +21,9 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterPictureInPictureRendererEvent;
 import net.minecraftforge.client.event.RenderAvatarEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.event.TickEvent.RenderTickEvent;
-import net.minecraftforge.eventbus.api.listener.Priority;
-import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.eventbus.api.listener.ObjBooleanBiConsumer;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import com.tom.cpl.tag.AllTagManagers;
@@ -47,31 +46,38 @@ public class CustomPlayerModelsClient extends ClientBase {
 	}
 
 	public void init() {
-		MinecraftForge.EVENT_BUS.register(this);
+		RenderAvatarEvent.Pre.BUS.addListener((Consumer<RenderAvatarEvent.Pre>) this::playerRenderPre);
+		RenderAvatarEvent.Pre.BUS.addListener((ObjBooleanBiConsumer<RenderAvatarEvent.Pre>) this::playerRenderPreC);
+		RenderAvatarEvent.Post.BUS.addListener(this::playerRenderPost);
+		ScreenEvent.Init.Post.BUS.addListener(this::initGui);
+		RenderTickEvent.Pre.BUS.addListener(this::renderTick);
+		ClientTickEvent.Pre.BUS.addListener(this::clientTickPre);
+		ClientTickEvent.Post.BUS.addListener(this::clientTickPost);
+		ScreenEvent.Opening.BUS.addListener(this::openGui);
+		ScreenEvent.Render.Pre.BUS.addListener(this::drawGuiPre);
+		ScreenEvent.Render.Post.BUS.addListener(this::drawGuiPost);
+		ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(this::onLogout);
+		RegisterClientCommandsEvent.BUS.addListener(this::registerClientCommands);
 		//FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerShaders0);
 		init1();
 	}
 
-	@SubscribeEvent
-	public void playerRenderPre(RenderAvatarEvent.Pre event) {
+	private void playerRenderPre(RenderAvatarEvent.Pre event) {
 		PlayerRenderStateAccess sa = (PlayerRenderStateAccess) event.getState();
 		if (sa.cpm$getPlayer() != null) {
 			playerRenderPre(sa, event.getRenderer().getModel(), event.getState());
 		}
 	}
 
-	@SubscribeEvent(priority = Priority.MONITOR)
-	public void playerRenderPreC(RenderAvatarEvent.Pre event, boolean cancelled) {
+	private void playerRenderPreC(RenderAvatarEvent.Pre event, boolean cancelled) {
 		if(cancelled)playerRenderPost(event.getRenderer().getModel());
 	}
 
-	@SubscribeEvent
-	public void playerRenderPost(RenderAvatarEvent.Post event) {
+	private void playerRenderPost(RenderAvatarEvent.Post event) {
 		playerRenderPost(event.getRenderer().getModel());
 	}
 
-	@SubscribeEvent
-	public void initGui(ScreenEvent.Init.Post evt) {
+	private void initGui(ScreenEvent.Init.Post evt) {
 		if((evt.getScreen() instanceof TitleScreen && ModConfig.getCommonConfig().getSetBoolean(ConfigKeys.TITLE_SCREEN_BUTTON, true)) ||
 				evt.getScreen() instanceof SkinCustomizationScreen) {
 			Screen screen = evt.getScreen();
@@ -83,35 +89,29 @@ public class CustomPlayerModelsClient extends ClientBase {
 		}
 	}
 
-	@SubscribeEvent
-	public void renderTick(RenderTickEvent.Pre evt) {
+	private void renderTick(RenderTickEvent.Pre evt) {
 		mc.getPlayerRenderManager().getAnimationEngine().update(evt.timer().getGameTimeDeltaPartialTick(true));
 	}
 
-	@SubscribeEvent
-	public void clientTickPre(ClientTickEvent.Pre evt) {
+	private void clientTickPre(ClientTickEvent.Pre evt) {
 		mc.preTick(Minecraft.getInstance().isPaused());
 	}
 
-	@SubscribeEvent
-	public void clientTickPost(ClientTickEvent.Post evt) {
+	private void clientTickPost(ClientTickEvent.Post evt) {
 		mc.postTick(Minecraft.getInstance().isPaused());
 	}
 
-	@SubscribeEvent
-	public void openGui(ScreenEvent.Opening openGui) {
+	private void openGui(ScreenEvent.Opening openGui) {
 		if(openGui.getScreen() instanceof TitleScreen && EditorGui.doOpenEditor()) {
 			openGui.setNewScreen(new GuiImpl(EditorGui::new, openGui.getScreen()));
 		}
 	}
 
-	@SubscribeEvent
-	public void drawGuiPre(ScreenEvent.Render.Pre evt) {
+	private void drawGuiPre(ScreenEvent.Render.Pre evt) {
 		PlayerProfile.inGui = true;
 	}
 
-	@SubscribeEvent
-	public void drawGuiPost(ScreenEvent.Render.Post evt) {
+	private void drawGuiPost(ScreenEvent.Render.Post evt) {
 		PlayerProfile.inGui = false;
 	}
 
@@ -127,13 +127,11 @@ public class CustomPlayerModelsClient extends ClientBase {
 		}
 	}*/
 
-	@SubscribeEvent
-	public void onLogout(ClientPlayerNetworkEvent.LoggingOut evt) {
+	private void onLogout(ClientPlayerNetworkEvent.LoggingOut evt) {
 		mc.onLogOut();
 	}
 
-	@SubscribeEvent
-	public void registerClientCommands(RegisterClientCommandsEvent event) {
+	private void registerClientCommands(RegisterClientCommandsEvent event) {
 		new Command(event.getDispatcher(), true);
 	}
 
