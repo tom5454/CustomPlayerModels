@@ -16,10 +16,9 @@ import com.tom.cpl.gui.elements.GuiElement;
 import com.tom.cpl.gui.elements.Tooltip;
 import com.tom.cpl.gui.util.ElementGroup;
 import com.tom.cpl.math.Box;
+import com.tom.cpl.math.EulerMath;
 import com.tom.cpl.math.Mat4f;
 import com.tom.cpl.math.MatrixStack;
-import com.tom.cpl.math.Quaternion;
-import com.tom.cpl.math.Quaternion.RotationOrder;
 import com.tom.cpl.math.TriangleBoundingBox;
 import com.tom.cpl.math.Vec2f;
 import com.tom.cpl.math.Vec2i;
@@ -40,7 +39,6 @@ import com.tom.cpm.shared.editor.DisplayItem;
 import com.tom.cpm.shared.editor.ETextures;
 import com.tom.cpm.shared.editor.Editor;
 import com.tom.cpm.shared.editor.EditorRenderer;
-import com.tom.cpm.shared.editor.EditorRenderer.BoundType;
 import com.tom.cpm.shared.editor.Effect;
 import com.tom.cpm.shared.editor.elements.ModelElement;
 import com.tom.cpm.shared.editor.tree.TreeElement;
@@ -447,35 +445,36 @@ public class ViewportPanel extends ViewportPanelBase3d {
 		float hy = hovered.bb.getHoverPointer().y - draggingClickOffset.y;
 		Vec3f[] res;
 		if(draggingVec == VecType.ROTATION) {
-			Vec3f t = new Vec3f(hovered.bb.getHoverPointer(), 0);
-			t.normalize();
-			double a = Math.toDegrees(Math.acos(t.y));
-			double d = t.x;
-			t = new Vec3f(draggingClickOffset, 0);
-			t.normalize();
-			double o = Math.toDegrees(Math.acos(t.y));
-			if(d < 0)a = 360 - a;
-			if(t.x < 0)o = 360 - o;
-			hx = (float) (a - o);
-			RotationOrder r = draggingType == BoundType.DRAG_X ? RotationOrder.ZYX : (draggingType == BoundType.DRAG_Y ? RotationOrder.ZXY : RotationOrder.XYZ);
-			v = Quaternion.reorder(v, RotationOrder.ZYX, r);
-			float x = v.x;
-			float y = v.y;
-			float z = v.z;
+			// Angle the pointer has turned around the ring since the drag started.
+			// (atan2 instead of acos: no NaN when the pointer is dead centre or t.y rounds past 1)
+			Vec2f p = hovered.bb.getHoverPointer();
+			double turned = Math.toDegrees(Math.atan2(p.x, p.y) - Math.atan2(draggingClickOffset.x, draggingClickOffset.y));
+			if(Double.isNaN(turned) || Double.isInfinite(turned))turned = 0;
+
+			// Snap how far the ring was turned, not the resulting x/y/z. Rounding the three
+			// Euler angles of the result changes the actual rotation (up to 180 degrees off
+			// near y = +-90, which is a grid value and so very easy to land on).
+			double snap = gui.isShiftDown() ? 1 : 5;
+			turned = Math.round(turned / snap) * snap;
+
+			int axis;
 			switch (draggingType) {
 			case DRAG_X:
-				v = new Vec3f(x + hx, y, z);
+				axis = 0;
 				break;
 			case DRAG_Y:
-				v = new Vec3f(x, y + hx, z);
+				axis = 1;
 				break;
 			case DRAG_Z:
-				v = new Vec3f(x, y, z + hx);
+				axis = 2;
 				break;
 			default:
-				break;
+				return oldValue;
 			}
-			res = new Vec3f[] {Quaternion.reorder(v, r, RotationOrder.ZYX)};
+			// The rings turn the part around its own axes: new = old * R(axis, turned).
+			// Composed as one rotation and only turned back into x/y/z at the end, picking
+			// the triple closest to the current one, so no gimbal lock snapping or number jumps.
+			return new Vec3f[] {EulerMath.rotateLocalDeg(v, axis, turned)};
 		} else {
 			float x = v.x;
 			float y = v.y;
@@ -508,15 +507,8 @@ public class ViewportPanel extends ViewportPanelBase3d {
 		}
 		for (int i = 0; i < res.length; i++) {
 			res[i] = new Vec3f(res[i]);
-			if(draggingVec == VecType.ROTATION) {
-				if(gui.isShiftDown())res[i].round(1);
-				else {
-					res[i].x = Math.round(res[i].x / 5) * 5;
-					res[i].y = Math.round(res[i].y / 5) * 5;
-					res[i].z = Math.round(res[i].z / 5) * 5;
-				}
-			} else
-				res[i].round(gui.isShiftDown() ? 10 : 1);
+			// (rotation never gets here, it snaps the turned amount above)
+			res[i].round(gui.isShiftDown() ? 10 : 1);
 		}
 		return res;
 	}
