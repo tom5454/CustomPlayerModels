@@ -316,7 +316,7 @@ else
 `setLocalModel(localModel)`：渲染本地模型，[加载本地模型](#loading-a-local-model)
 2. 设置基础模型，必须是人形或双足模型：`setRenderModel(model)`
 3. 在 1.16+ 上设置默认 RenderType 工厂：例如：半透明实体：`setRenderType(RenderType::entityTranslucent)`。
-4. 设置模型姿势，使用`getAnimationState()`、`setActivePose(pose)`、`setActiveGesture(gesture)`将动画应用到模型。
+4. 设置模型姿态，使用`getAnimationState()`、`setActivePose(pose)`、`setActiveGesture(gesture)`将动画应用到模型。
 5. 调用 `preRender(buffers, mode)`（或 1.12 版中的 `preRender(mode)`）
 6. 正常渲染您的模型。CPM 已将其渲染器注入您的模型。（使用 `getDefaultRenderType()` 获取模型的 RenderType（1.16+））。
     1. 要渲染其他模型（鞘翅、披风、盔甲），请调用：`prepareSubModel(model, type,texture)`（或 1.12- 上的 `prepareSubModel(model, type)`）
@@ -371,7 +371,7 @@ public class ExampleRenderer extends LivingEntityRenderer<ExampleEntity, PlayerM
 			MultiBufferSource pBuffer, int pPackedLight) {
 		renderer.setRenderModel(model);
 		renderer.setRenderType(RenderType::entityTranslucent);
-		// 使用 renderer.getAnimationState()、setActivePose(name) 或 setActiveGesture(name) 设置模型姿势
+		// 使用 renderer.getAnimationState()、setActivePose(name) 或 setActiveGesture(name) 设置模型姿态
 		renderer.preRender(pBuffer, AnimationMode.PLAYER);
 		if(renderer.getDefaultTexture() != null) {
 			super.render(pEntity, pEntityYaw, pPartialTicks, pMatrixStack, pBuffer, pPackedLight);
@@ -427,7 +427,7 @@ public class ExampleGenerator {
 
 name：动画名称
 `IClientAPI.playAnimation(name);` 或
-value：0：重置姿势/动作，1：播放姿势/动作，对于图层值：0-255，切换：0-1 或 -1 切换状态
+value：0：重置姿态/动作，1：播放姿态/动作，对于图层值：0-255，切换：0-1 或 -1 切换状态
 `IClientAPI.playAnimation(name, value);`  
 返回：如果找到动画并开始播放，则返回 true
 
@@ -549,7 +549,7 @@ Fabric: `VertexConsumerProvider.class`
 name：动画名称
 `ICommonAPI.playAnimation(Player.class, playerObj, name);` or  
 `ICommonAPI.playAnimation(Player.class, playerObj, name, value);`  
-Value：0：重置姿势/动作，1：播放姿势/动作，图层值：0-255，切换：0-1 或 -1 切换状态
+Value：0：重置姿态/动作，1：播放姿态/动作，图层值：0-255，切换：0-1 或 -1 切换状态
 [Player.class](#common-playerclass)
 
 
