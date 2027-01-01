@@ -34,11 +34,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 
 import com.tom.cpm.client.SelfRenderer.RenderCollector;
 
-public class CPMOrderedSubmitNodeCollector implements OrderedSubmitNodeCollector {
-	private final OrderedSubmitNodeCollector collector;
+public class CPMOrderedSubmitNodeCollector extends PlatformSubmitNodeCollector {
 
 	public CPMOrderedSubmitNodeCollector(OrderedSubmitNodeCollector collector) {
-		this.collector = collector;
+		super(collector);
 	}
 
 	public static class CPMSubmitNodeCollector extends CPMOrderedSubmitNodeCollector implements SubmitNodeCollector {
